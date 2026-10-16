@@ -26,6 +26,11 @@ const migrations = [
   "supabase/migrations/20261005000002_unified_accounts.sql",
   "supabase/migrations/20261005000003_provider_services_availability.sql",
   "supabase/migrations/20261005000004_provider_search.sql",
+  "supabase/migrations/20261014000000_public_booking_requests.sql",
+  "supabase/migrations/20261014000001_provider_requests_conversion.sql",
+  "supabase/migrations/20261015000000_customer_account_bookings.sql",
+  "supabase/migrations/20261015000001_notifications_inbox_delivery.sql",
+  "supabase/migrations/20261015000002_trust_profile_reviews_integrity.sql",
 ];
 
 type Column = {
@@ -77,7 +82,7 @@ async function generate() {
   const pg = new PGlite();
   try {
     await pg.exec(`CREATE ROLE anon; CREATE ROLE authenticated; CREATE ROLE service_role BYPASSRLS;
-      CREATE SCHEMA auth; CREATE TABLE auth.users(id uuid PRIMARY KEY,raw_user_meta_data jsonb);
+      CREATE SCHEMA auth; CREATE TABLE auth.users(id uuid PRIMARY KEY,email text,raw_user_meta_data jsonb);
       CREATE SCHEMA storage; CREATE TABLE storage.objects(id uuid DEFAULT gen_random_uuid(),bucket_id text);
       ALTER TABLE storage.objects ENABLE ROW LEVEL SECURITY;
       CREATE TABLE storage.buckets(id text PRIMARY KEY,name text,public boolean,file_size_limit bigint,allowed_mime_types text[]);

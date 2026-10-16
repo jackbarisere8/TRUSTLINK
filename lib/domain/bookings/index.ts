@@ -1,9 +1,9 @@
 import { createHash, randomBytes } from "node:crypto";
 import { createAggregate } from "../jobs";
 import { ConflictError, DomainError } from "../errors";
-import { authorizeBookingTransition, requireBookingParticipant } from "./state-machine";
-import { bookingMutationRequestSchema, createBookingSchema, finalTermsSchema } from "./schemas";
-import type { BookingRecord, MarketplaceActor, MarketplaceRepository } from "./types";
+import { requireBookingParticipant } from "./state-machine";
+import { bookingMutationRequestSchema, createBookingSchema, declineBookingSchema, finalTermsSchema } from "./schemas";
+import type { BookingRecord, CustomerBookingDetail, CustomerBookingItem, CustomerTransactionItem, MarketplaceActor, MarketplaceRepository, ProviderRequestDetail, ProviderRequestItem } from "./types";
 
 export * from "./types";
 export * from "./state-machine";
@@ -23,6 +23,7 @@ export class BookingService {
     const request = bookingMutationRequestSchema.safeParse(requestInput);
     if (!parsed.success) throw new DomainError(parsed.error.issues[0].message);
     if (!request.success || request.data.expectedVersion !== 0) throw new DomainError("Refresh before submitting this booking request.");
+    if (parsed.data.providerId === actor.id) throw new DomainError("You cannot request your own provider service.");
     const now = this.now();
     const start = new Date(parsed.data.requestedStart);
     if (start.getTime() <= now.getTime()) throw new DomainError("Choose a booking time in the future.");
@@ -60,27 +61,74 @@ export class BookingService {
     return booking;
   }
 
+  async confirmation(publicId: string, actor: MarketplaceActor) {
+    if (actor.type !== "CUSTOMER") throw new DomainError("Only the customer who made this request can view its confirmation.");
+    if (!/^[a-f0-9]{24}$/.test(publicId)) throw new DomainError("Booking not found.");
+    const confirmation = await this.repository.getBookingConfirmation(publicId, actor.id);
+    if (!confirmation) throw new DomainError("Booking not found.");
+    return confirmation;
+  }
+
   list(actor: MarketplaceActor) { return this.repository.listBookings(actor); }
 
-  private async transition(id: string, actor: MarketplaceActor, nextStatus: "DECLINED" | "CANCELLED", requestInput: unknown) {
+  async listProviderRequests(providerId: string, actor: MarketplaceActor): Promise<ProviderRequestItem[]> {
+    if (actor.type !== "PROVIDER" || actor.id !== providerId) throw new DomainError("You don't have access to this provider request workspace.");
+    return this.repository.listProviderRequests(providerId);
+  }
+
+  async getProviderRequest(bookingId: string, providerId: string, actor: MarketplaceActor): Promise<ProviderRequestDetail> {
+    if (actor.type !== "PROVIDER" || actor.id !== providerId) throw new DomainError("You don't have access to this provider request.");
+    const detail = await this.repository.getProviderRequest(bookingId, providerId);
+    if (!detail) throw new DomainError("Booking request not found.");
+    return detail;
+  }
+
+  async listCustomerBookings(customerId: string, actor: MarketplaceActor): Promise<CustomerBookingItem[]> {
+    if (actor.type !== "CUSTOMER" || actor.id !== customerId) throw new DomainError("You don't have access to this customer booking workspace.");
+    return this.repository.listCustomerBookings(customerId);
+  }
+
+  async getCustomerBooking(bookingId: string, customerId: string, actor: MarketplaceActor): Promise<CustomerBookingDetail> {
+    if (actor.type !== "CUSTOMER" || actor.id !== customerId) throw new DomainError("Booking not found.");
+    const detail = await this.repository.getCustomerBooking(bookingId, customerId);
+    if (!detail) throw new DomainError("Booking not found.");
+    return detail;
+  }
+
+  async listCustomerTransactions(customerId: string, actor: MarketplaceActor): Promise<CustomerTransactionItem[]> {
+    if (actor.type !== "CUSTOMER" || actor.id !== customerId) throw new DomainError("You don't have access to this customer transaction workspace.");
+    return this.repository.listCustomerTransactions(customerId);
+  }
+
+  private async transition(id: string, actor: MarketplaceActor, nextStatus: "DECLINED" | "CANCELLED", requestInput: unknown, reasonInput?: unknown) {
     const request = bookingMutationRequestSchema.safeParse(requestInput);
     if (!request.success) throw new DomainError("Refresh before updating this booking.");
     const current = await this.get(id, actor);
     requireBookingParticipant(current, actor);
-    if (current.status !== nextStatus) authorizeBookingTransition(current, actor, nextStatus);
-    else if ((nextStatus === "DECLINED" && actor.type !== "PROVIDER") || (nextStatus === "CANCELLED" && actor.type !== "CUSTOMER")) {
+    if ((nextStatus === "DECLINED" && actor.type !== "PROVIDER") || (nextStatus === "CANCELLED" && actor.type !== "CUSTOMER")) {
       throw new DomainError("You don't have permission to perform this booking action.");
     }
+    let reason: string | undefined;
+    if (reasonInput !== undefined) {
+      const parsedReason = declineBookingSchema.safeParse(typeof reasonInput === "string" ? { reason: reasonInput } : reasonInput);
+      if (!parsedReason.success) throw new DomainError(parsedReason.error.issues[0].message);
+      reason = parsedReason.data.reason;
+    }
     try {
-      return await this.repository.transitionBooking(id, actor, nextStatus, request.data, commandHash({ type: nextStatus }), this.now().toISOString());
+      return await this.repository.transitionBooking(id, actor, nextStatus, request.data, commandHash({ type: nextStatus, reason }), this.now().toISOString(), reason);
     } catch (error) {
       if (error instanceof ConflictError) throw error;
       throw error;
     }
   }
 
-  decline(id: string, actor: MarketplaceActor, request: unknown) { return this.transition(id, actor, "DECLINED", request); }
-  cancel(id: string, actor: MarketplaceActor, request: unknown) { return this.transition(id, actor, "CANCELLED", request); }
+  decline(id: string, actor: MarketplaceActor, request: unknown, reasonInput?: unknown) { return this.transition(id, actor, "DECLINED", request, reasonInput); }
+  cancel(id: string, actor: MarketplaceActor, request: unknown, reasonInput?: unknown) { return this.transition(id, actor, "CANCELLED", request, reasonInput); }
+
+  confirmLinkedTransaction(jobId: string, occurredAt = this.now().toISOString()) {
+    return this.repository.confirmLinkedTransaction(jobId, occurredAt);
+  }
+
 
   async prepareTerms(id: string, actor: MarketplaceActor, input: unknown, requestInput: unknown) {
     if (actor.type !== "PROVIDER") throw new DomainError("Only the selected provider can prepare final terms.");

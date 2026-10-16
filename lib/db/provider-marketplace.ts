@@ -245,8 +245,10 @@ export class SupabaseProviderMarketplaceRepository implements ProviderMarketplac
     if (error) databaseFailure(error, "Nearby matching could not be changed.");
   }
 
-  async listPublicServices(): Promise<PublicMarketplaceService[]> {
-    const { data, error } = await getSupabaseClient().from("public_marketplace_services").select("*");
+  async listPublicServices(providerUsername?: string): Promise<PublicMarketplaceService[]> {
+    let query = getSupabaseClient().from("public_marketplace_services").select("*");
+    if (providerUsername) query = query.eq("provider_username", providerUsername);
+    const { data, error } = await query;
     if (error) databaseFailure(error, "Published services could not be loaded.");
     return (data || []).flatMap(row => {
       if (!row.service_id || !row.provider_username || !row.provider_name || !row.provider_headline || !row.service_slug || !row.service_name ||
@@ -284,6 +286,15 @@ export class SupabaseProviderMarketplaceRepository implements ProviderMarketplac
 }
 
 const supabaseProviderMarketplaceStore = new SupabaseProviderMarketplaceRepository();
+
+export async function getPublicProviderMarketplace(providerUsername: string) {
+  if (resolveStorageMode(process.env) !== "supabase") return { services: [], states: [] } satisfies Pick<ProviderMarketplaceCatalog, "states"> & { services: PublicMarketplaceService[] };
+  const [services, catalog] = await Promise.all([
+    supabaseProviderMarketplaceStore.listPublicServices(providerUsername),
+    supabaseProviderMarketplaceStore.getCatalog(),
+  ]);
+  return { services, states: catalog.states };
+}
 
 export const providerMarketplaceDb: ProviderMarketplaceRepository = new Proxy({} as ProviderMarketplaceRepository, {
   get(_target, key) {

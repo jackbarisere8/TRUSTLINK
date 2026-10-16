@@ -361,6 +361,251 @@ test("published provider discovery supports server filters and transient nearby 
   expect(page.url()).not.toMatch(/latitude|longitude|6\.6018|3\.3515/);
 });
 
+test("public profile preserves a safe anonymous booking draft through auth and confirms persisted request state",async({page})=>{
+  test.setTimeout(120000);
+  await page.setViewportSize({width:390,height:844});
+  await page.goto("/p/discovery-studio");
+  await expect(page).toHaveURL(/\/p\/discovery-studio$/);
+  await expect(page.getByRole("heading",{name:"Services you can request",exact:true})).toBeVisible();
+  await expect(page.getByRole("heading",{name:/Request time with Discovery Studio/})).toBeVisible();
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1)).toBe(false);
+
+  await page.getByRole("button",{name:"Continue",exact:true}).click();
+  const nextMonday=new Date();
+  nextMonday.setUTCDate(nextMonday.getUTCDate()+8);
+  while(nextMonday.getUTCDay()!==1)nextMonday.setUTCDate(nextMonday.getUTCDate()+1);
+  await page.getByLabel("Date",{exact:true}).fill(nextMonday.toISOString().slice(0,10));
+  await page.getByLabel("Start time",{exact:true}).fill("10:00");
+  await page.getByLabel("Duration",{exact:true}).selectOption("60");
+  await page.getByRole("button",{name:"Continue",exact:true}).click();
+  await expect(page.getByLabel("Remote",{exact:true})).toBeChecked();
+  await page.getByRole("button",{name:"Continue",exact:true}).click();
+  const unsafeText="<script>window.bookingXss=true</script> Build a responsive five-page website.";
+  await page.getByLabel("What work do you need?",{exact:true}).fill(unsafeText);
+  await page.getByLabel(/Minimum budget/).fill("90000");
+  await page.getByLabel(/Maximum budget/).fill("150000");
+  await page.getByRole("button",{name:"Continue",exact:true}).click();
+  await expect(page.getByRole("heading",{name:"Review before requesting",exact:true})).toBeVisible();
+  await page.getByRole("button",{name:"Request booking",exact:true}).click();
+  await expect(page).toHaveURL(/\/login\?returnTo=/);
+
+  await page.getByLabel("Email address").fill("booking-customer@example.test");
+  await page.getByLabel(/password/i).fill("fixture-password-only");
+  await page.getByRole("button",{name:/log in/i}).click();
+  await expect(page).toHaveURL(/\/p\/discovery-studio\?booking=resume&service=.*#booking-request$/);
+  await expect(page.getByText(/schedule and broad location were restored/i)).toBeVisible();
+  await expect(page.getByText(/re-enter the work description/i)).toBeVisible();
+  await page.getByLabel("What work do you need?",{exact:true}).fill(unsafeText);
+  await page.getByRole("button",{name:"Continue",exact:true}).click();
+  await expect(page.getByText(unsafeText,{exact:true})).toBeVisible();
+  expect(await page.locator("script").evaluateAll(nodes=>nodes.some(node=>node.textContent?.includes("bookingXss")))).toBe(false);
+  await page.getByRole("button",{name:"Request booking",exact:true}).click();
+
+  await expect(page).toHaveURL(/\/bookings\/[a-f0-9]{24}\/confirmation$/);
+  await expect(page.getByRole("heading",{name:"Your request was sent.",exact:true})).toBeVisible();
+  await expect(page.getByText("Requested — awaiting provider review",{exact:true})).toBeVisible();
+  await expect(page.getByText(unsafeText,{exact:true})).toBeVisible();
+  await expect(page.getByText(/loaded from the persisted booking record/i)).toBeVisible();
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1)).toBe(false);
+});
+
+test("provider request inbox lists requests, allows decline with bounded reason, and prepares terms to convert into transaction",async({browser})=>{
+  test.setTimeout(180000);
+  const errors:string[]=[];
+  const providerContext=await browser.newContext({baseURL:"http://127.0.0.1:3001"});
+  const provider=await providerContext.newPage();
+  provider.on("pageerror",e=>errors.push(e.message));
+  provider.on("pageerror",e=>{console.log("[PROVIDER ERROR at " + provider.url() + "]:", e.message);errors.push(`[${provider.url()}] ${e.message}`);});
+
+  await login(provider,"discovery@example.test");
+  await expect(provider).toHaveURL(/\/dashboard$/);
+
+  // Check pending requests banner on main dashboard
+  await expect(provider.getByRole("heading",{name:/You have \d+ new booking request/i})).toBeVisible();
+  await provider.getByRole("link",{name:/Review request/i}).click();
+  await expect(provider).toHaveURL(/\/dashboard\/requests$/);
+
+  // Check requests inbox and filters
+  await expect(provider.getByRole("heading",{name:"Booking requests",exact:true})).toBeVisible();
+  await expect(provider.getByRole("link",{name:/New 1/i})).toBeVisible();
+  await expect(provider.getByRole("link",{name:/Awaiting customer 0/i})).toBeVisible();
+
+  // Check request card
+  await expect(provider.getByRole("heading",{name:"Business website development",exact:true})).toBeVisible();
+  await expect(provider.getByText("Booking Customer",{exact:false})).toBeVisible();
+  await expect(provider.getByText("New request",{exact:false})).toBeVisible();
+  await checkWidths(provider);
+
+  // Open the request detail
+  await provider.getByRole("link",{name:"Business website development",exact:true}).click();
+  await expect(provider).toHaveURL(/\/dashboard\/requests\/[a-f0-9-]{36}$/);
+
+  // Verify safe rendering of untrusted customer work description (no XSS execution)
+  await expect(provider.getByRole("region",{name:"Customer request details"}).getByText("<script>window.bookingXss=true</script> Build a responsive five-page website.",{exact:false})).toBeVisible();
+  await expect(provider.locator("#terms-scope")).toHaveValue("<script>window.bookingXss=true</script> Build a responsive five-page website.");
+  expect(await provider.locator("script").evaluateAll(nodes=>nodes.some(node=>node.textContent?.includes("bookingXss")))).toBe(false);
+
+  // Verify booking history audit trail
+  await expect(provider.getByRole("heading",{name:"Booking history",exact:true})).toBeVisible();
+  await expect(provider.getByText("Request submitted by customer",{exact:true})).toBeVisible();
+
+  // Prepare and send terms
+  await expect(provider.getByRole("heading",{name:"Prepare & send final terms",exact:true})).toBeVisible();
+  await provider.locator("#terms-price").fill("120000");
+  await provider.locator("#terms-deadline").fill("2099-12-01");
+  await provider.locator("#terms-confirmed").check();
+  await provider.getByRole("button",{name:"Send terms to customer",exact:true}).click();
+
+  // Verify state transitioned to TERMS_SENT
+  await expect(provider.getByRole("heading",{name:"Awaiting customer acceptance",exact:true})).toBeVisible();
+  await expect(provider.getByText("Slot hold expires:",{exact:false})).toBeVisible();
+  await expect(provider.getByText("Final terms sent by provider",{exact:true})).toBeVisible();
+  await expect(provider.getByText("24-hour slot hold active",{exact:true})).toBeVisible();
+
+  // Verify linked transaction workspace link
+  const txLink=provider.getByRole("link",{name:"View transaction workspace",exact:true});
+  await expect(txLink).toBeVisible();
+  const txHref=await txLink.getAttribute("href");
+  expect(txHref).toMatch(/^\/dashboard\/jobs\/[a-f0-9-]{36}$/);
+
+  await txLink.click();
+  await expect(provider).toHaveURL(/\/dashboard\/jobs\/[a-f0-9-]{36}$/);
+  await expect(provider.getByText("₦120,000",{exact:false})).toBeVisible();
+
+  // Now customer makes a second booking request to test Decline with reason
+  const customerContext=await browser.newContext({baseURL:"http://127.0.0.1:3001"});
+  const customer=await customerContext.newPage();
+  customer.on("pageerror",e=>errors.push(e.message));
+  customer.on("pageerror",e=>{console.log("[CUSTOMER ERROR at " + customer.url() + "]:", e.message);errors.push(`[${customer.url()}] ${e.message}`);});
+  await login(customer,"booking-customer@example.test");
+
+  await customer.goto("/p/discovery-studio");
+  await customer.getByRole("button",{name:"Continue",exact:true}).click();
+  const nextMonday2=new Date();
+  nextMonday2.setUTCDate(nextMonday2.getUTCDate()+15);
+  while(nextMonday2.getUTCDay()!==1)nextMonday2.setUTCDate(nextMonday2.getUTCDate()+1);
+  await customer.getByLabel("Date",{exact:true}).fill(nextMonday2.toISOString().slice(0,10));
+  await customer.getByLabel("Start time",{exact:true}).fill("14:00");
+  await customer.getByLabel("Duration",{exact:true}).selectOption("60");
+  await customer.getByRole("button",{name:"Continue",exact:true}).click();
+  await customer.getByRole("button",{name:"Continue",exact:true}).click();
+  await customer.getByLabel("What work do you need?",{exact:true}).fill("Second website request for decline testing.");
+  await customer.getByLabel(/Minimum budget/).fill("85000");
+  await customer.getByRole("button",{name:"Continue",exact:true}).click();
+  await customer.getByRole("button",{name:"Request booking",exact:true}).click();
+  await expect(customer).toHaveURL(/\/bookings\/[a-f0-9]{24}\/confirmation$/);
+
+  // Provider reviews the second request in inbox and declines with reason
+  await provider.goto("/dashboard/requests");
+  await expect(provider.getByRole("link",{name:/New 1/i})).toBeVisible();
+  await expect(provider.getByRole("link",{name:/Awaiting customer 1/i})).toBeVisible();
+
+  // Open the second request
+  await provider.locator("article").filter({hasText:"Second website request for decline testing."}).getByRole("link",{name:"View details & respond",exact:true}).click();
+  await expect(provider.getByRole("region",{name:"Customer request details"}).getByText("Second website request for decline testing.",{exact:false})).toBeVisible();
+
+  // Decline with reason
+  await provider.getByRole("button",{name:"Decline request",exact:true}).click();
+  await provider.locator("#decline-reason").fill("Schedule conflict: fully booked for that week.");
+  await provider.getByRole("button",{name:"Confirm decline",exact:true}).click();
+
+  // Verify decline state and reason
+  await expect(provider.getByRole("heading",{name:"Request declined",exact:true})).toBeVisible();
+  await expect(provider.getByText("Schedule conflict: fully booked for that week.",{exact:true})).toBeVisible();
+  await expect(provider.getByText("Request declined by provider",{exact:true})).toBeVisible();
+  await expect(provider.getByText("Reason: Schedule conflict: fully booked for that week.",{exact:false})).toBeVisible();
+
+  // Verify filter shows declined request
+  await provider.goto("/dashboard/requests?filter=DECLINED");
+  await expect(provider.getByRole("article").getByText("Declined",{exact:true})).toBeVisible();
+
+  // Phase 9: Customer account and booking status experience
+  // Customer overview with pending actions
+  await customer.goto("/account");
+  await expect(customer.getByRole("heading",{name:/Welcome, Booking Customer/i})).toBeVisible();
+  await expect(customer.getByText(/Action required: Agreement terms ready/i)).toBeVisible();
+  await expect(customer.getByRole("heading",{name:"Recent booking requests",exact:true})).toBeVisible();
+  await checkWidths(customer);
+
+  // Customer booking requests list with status filters and counter badges
+  await customer.goto("/account/bookings");
+  await expect(customer.getByRole("heading",{name:"Your booking requests",exact:true})).toBeVisible();
+  await expect(customer.getByRole("link",{name:/^Terms sent/i}).getByRole("status")).toHaveText("1");
+  await expect(customer.getByRole("link",{name:/^Declined/i}).getByRole("status")).toHaveText("1");
+
+  // Test status filter for declined
+  await customer.getByRole("link",{name:/^Declined/i}).click();
+  await expect(customer.getByRole("article").getByText("Declined",{exact:true})).toBeVisible();
+  await expect(customer.getByText("Second website request for decline testing.",{exact:false})).toBeVisible();
+
+  // Return to all bookings
+  await customer.getByRole("link",{name:/^All/i}).click();
+  await checkWidths(customer);
+
+  // View terms-sent booking detail
+  await customer.locator("article").filter({hasText:"Terms sent"}).getByRole("link",{name:/Review terms|View details/i}).first().click();
+  await expect(customer.getByRole("heading",{name:"Prepared agreement terms",exact:true})).toBeVisible();
+  await expect(customer.getByText("Scope of work",{exact:true})).toBeVisible();
+  await expect(customer.getByText("Included revisions",{exact:true})).toBeVisible();
+  await expect(customer.getByRole("heading",{name:"Activity timeline",exact:true})).toBeVisible();
+  await expect(customer.getByRole("link",{name:/Review & accept agreement|Open transaction/i})).toBeVisible();
+  const customerBookingUrl = customer.url();
+  await checkWidths(customer);
+
+  // Ownership Isolation Gate: provider or other user attempting to view customer booking gets 404
+  await provider.goto(customerBookingUrl);
+  await expect(provider.getByRole("heading",{name:"Page not found.",exact:true})).toBeVisible();
+
+  // Customer places a third request to test cancellation
+  await customer.goto("/p/discovery-studio");
+  await customer.getByRole("button",{name:"Continue",exact:true}).click();
+  const nextMonday3=new Date();
+  nextMonday3.setUTCDate(nextMonday3.getUTCDate()+22);
+  while(nextMonday3.getUTCDay()!==1)nextMonday3.setUTCDate(nextMonday3.getUTCDate()+1);
+  await customer.getByLabel("Date",{exact:true}).fill(nextMonday3.toISOString().slice(0,10));
+  await customer.getByLabel("Start time",{exact:true}).fill("10:00");
+  await customer.getByLabel("Duration",{exact:true}).selectOption("60");
+  await customer.getByRole("button",{name:"Continue",exact:true}).click();
+  await customer.getByRole("button",{name:"Continue",exact:true}).click();
+  await customer.getByLabel("What work do you need?",{exact:true}).fill("Third request to test customer cancellation.");
+  await customer.getByLabel(/Minimum budget/).fill("85000");
+  await customer.getByRole("button",{name:"Continue",exact:true}).click();
+  await customer.getByRole("button",{name:"Request booking",exact:true}).click();
+  await expect(customer).toHaveURL(/\/bookings\/[a-f0-9]{24}\/confirmation$/);
+
+  // Go to bookings list and open the third request
+  await customer.goto("/account/bookings");
+  await customer.locator("article").filter({hasText:"Third request to test customer cancellation."}).getByRole("link",{name:"View details",exact:true}).click();
+  await expect(customer.getByText("Awaiting provider response",{exact:false})).toBeVisible();
+
+  // Cancel where policy permits
+  await customer.getByRole("button",{name:"Cancel booking request",exact:true}).click();
+  await customer.locator("#cancel-reason").fill("Changed project schedule.");
+  await customer.getByRole("button",{name:"Confirm cancellation",exact:true}).click();
+
+  // Verify cancelled status and reason
+  await expect(customer.getByRole("heading",{name:"Booking request cancelled",exact:true})).toBeVisible();
+  await expect(customer.getByText("Changed project schedule.",{exact:false}).first()).toBeVisible();
+  await expect(customer.getByRole("button",{name:"Cancel booking request",exact:true})).toHaveCount(0);
+
+  // Customer transactions list
+  await customer.goto("/account/transactions");
+  await expect(customer.getByRole("heading",{name:"Your transactions",exact:true})).toBeVisible();
+  await checkWidths(customer);
+
+  // Customer settings and credential recovery entry point
+  await customer.goto("/account/settings");
+  await expect(customer.getByRole("heading",{name:"Security & credentials",exact:true})).toBeVisible();
+  await expect(customer.getByText("booking-customer@example.test",{exact:true})).toBeVisible();
+  await customer.getByRole("button",{name:"Send password reset link",exact:true}).click();
+  await expect(customer.locator("main").getByRole("status")).toBeVisible();
+  await checkWidths(customer);
+
+  expect(errors).toEqual([]);
+  await providerContext.close();
+  await customerContext.close();
+});
+
 test("password recovery is non-enumerating, rejects invalid links, and rotates credentials",async({page})=>{
   await page.goto("/forgot-password");
   await page.getByLabel("Email address").fill("missing@example.test");

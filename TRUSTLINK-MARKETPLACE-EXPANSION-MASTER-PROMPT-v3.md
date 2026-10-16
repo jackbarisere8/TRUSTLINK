@@ -1181,8 +1181,8 @@ Give customers a persistent place to manage requests and linked transactions.
 ### Gate
 
 Changing a booking or transaction ID must never expose another user’s data.
-
-## Phase 10 — Notification inbox and delivery worker
+ Notification inbox and delivery worker
+## Phase 10 —  Notification inbox and delivery worker
 
 ### Objective
 

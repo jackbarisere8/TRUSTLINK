@@ -37,7 +37,10 @@ export default function LoginPage() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    setReturnTo(new URLSearchParams(window.location.search).get("returnTo") || "");
+    const timer = setTimeout(() => {
+      setReturnTo(new URLSearchParams(window.location.search).get("returnTo") || "");
+    }, 0);
+    return () => clearTimeout(timer);
   }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {

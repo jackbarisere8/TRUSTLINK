@@ -86,6 +86,8 @@ export type Database = {
           hold_expires_at: string | null;
           created_at: string;
           updated_at: string;
+          decline_reason: string | null;
+          provider_read_at: string | null;
         };
         Insert: {
           id: string;
@@ -113,6 +115,8 @@ export type Database = {
           hold_expires_at?: string | null;
           created_at: string;
           updated_at: string;
+          decline_reason?: string | null;
+          provider_read_at?: string | null;
         };
         Update: {
           id?: string;
@@ -140,6 +144,8 @@ export type Database = {
           hold_expires_at?: string | null;
           created_at?: string;
           updated_at?: string;
+          decline_reason?: string | null;
+          provider_read_at?: string | null;
         };
         Relationships: [
           {
@@ -331,6 +337,69 @@ export type Database = {
           }
         ];
       };
+      email_deliveries: {
+        Row: {
+          id: string;
+          notification_id: string;
+          recipient_email: string;
+          recipient_user_id: string | null;
+          subject: string;
+          body_text: string;
+          status: string;
+          attempt_count: number;
+          max_attempts: number;
+          last_error: string | null;
+          sent_at: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          notification_id: string;
+          recipient_email: string;
+          recipient_user_id?: string | null;
+          subject: string;
+          body_text: string;
+          status: string;
+          attempt_count?: number;
+          max_attempts?: number;
+          last_error?: string | null;
+          sent_at?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          notification_id?: string;
+          recipient_email?: string;
+          recipient_user_id?: string | null;
+          subject?: string;
+          body_text?: string;
+          status?: string;
+          attempt_count?: number;
+          max_attempts?: number;
+          last_error?: string | null;
+          sent_at?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "email_deliveries_notification_id_fkey";
+            columns: ["notification_id"];
+            isOneToOne: true;
+            referencedRelation: "in_app_notifications";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "email_deliveries_recipient_user_id_fkey";
+            columns: ["recipient_user_id"];
+            isOneToOne: false;
+            referencedRelation: "users";
+            referencedColumns: ["id"];
+          }
+        ];
+      };
       evidence_files: {
         Row: {
           id: string;
@@ -374,6 +443,99 @@ export type Database = {
             columns: ["job_id"];
             isOneToOne: false;
             referencedRelation: "jobs";
+            referencedColumns: ["id"];
+          }
+        ];
+      };
+      in_app_notifications: {
+        Row: {
+          id: string;
+          recipient_user_id: string;
+          actor_id: string | null;
+          actor_type: string | null;
+          source_type: string;
+          booking_id: string | null;
+          job_id: string | null;
+          booking_event_id: string | null;
+          trust_event_id: string | null;
+          notification_kind: string;
+          title: string;
+          body: string;
+          deep_link: string;
+          is_operational: boolean;
+          read_at: string | null;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          recipient_user_id: string;
+          actor_id?: string | null;
+          actor_type?: string | null;
+          source_type: string;
+          booking_id?: string | null;
+          job_id?: string | null;
+          booking_event_id?: string | null;
+          trust_event_id?: string | null;
+          notification_kind: string;
+          title: string;
+          body: string;
+          deep_link: string;
+          is_operational?: boolean;
+          read_at?: string | null;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          recipient_user_id?: string;
+          actor_id?: string | null;
+          actor_type?: string | null;
+          source_type?: string;
+          booking_id?: string | null;
+          job_id?: string | null;
+          booking_event_id?: string | null;
+          trust_event_id?: string | null;
+          notification_kind?: string;
+          title?: string;
+          body?: string;
+          deep_link?: string;
+          is_operational?: boolean;
+          read_at?: string | null;
+          created_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "in_app_notifications_booking_event_id_fkey";
+            columns: ["booking_event_id"];
+            isOneToOne: false;
+            referencedRelation: "booking_events";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "in_app_notifications_booking_id_fkey";
+            columns: ["booking_id"];
+            isOneToOne: false;
+            referencedRelation: "booking_requests";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "in_app_notifications_job_id_fkey";
+            columns: ["job_id"];
+            isOneToOne: false;
+            referencedRelation: "jobs";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "in_app_notifications_recipient_user_id_fkey";
+            columns: ["recipient_user_id"];
+            isOneToOne: false;
+            referencedRelation: "users";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "in_app_notifications_trust_event_id_fkey";
+            columns: ["trust_event_id"];
+            isOneToOne: false;
+            referencedRelation: "trust_events";
             referencedColumns: ["id"];
           }
         ];
@@ -562,6 +724,63 @@ export type Database = {
           }
         ];
       };
+      marketplace_reports: {
+        Row: {
+          id: string;
+          reporter_user_id: string | null;
+          target_type: string;
+          target_id: string;
+          reason: string;
+          details: string | null;
+          status: string;
+          action_taken: string | null;
+          resolved_by: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          reporter_user_id?: string | null;
+          target_type: string;
+          target_id: string;
+          reason: string;
+          details?: string | null;
+          status?: string;
+          action_taken?: string | null;
+          resolved_by?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          reporter_user_id?: string | null;
+          target_type?: string;
+          target_id?: string;
+          reason?: string;
+          details?: string | null;
+          status?: string;
+          action_taken?: string | null;
+          resolved_by?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "marketplace_reports_reporter_user_id_fkey";
+            columns: ["reporter_user_id"];
+            isOneToOne: false;
+            referencedRelation: "users";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "marketplace_reports_resolved_by_fkey";
+            columns: ["resolved_by"];
+            isOneToOne: false;
+            referencedRelation: "users";
+            referencedColumns: ["id"];
+          }
+        ];
+      };
       marketplace_settings: {
         Row: {
           singleton: boolean;
@@ -702,6 +921,44 @@ export type Database = {
             columns: ["job_id"];
             isOneToOne: false;
             referencedRelation: "jobs";
+            referencedColumns: ["id"];
+          }
+        ];
+      };
+      notification_preferences: {
+        Row: {
+          user_id: string;
+          email_notifications_enabled: boolean;
+          marketing_emails_enabled: boolean;
+          booking_updates_email: boolean;
+          transaction_updates_email: boolean;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          user_id: string;
+          email_notifications_enabled?: boolean;
+          marketing_emails_enabled?: boolean;
+          booking_updates_email?: boolean;
+          transaction_updates_email?: boolean;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          user_id?: string;
+          email_notifications_enabled?: boolean;
+          marketing_emails_enabled?: boolean;
+          booking_updates_email?: boolean;
+          transaction_updates_email?: boolean;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "notification_preferences_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: true;
+            referencedRelation: "users";
             referencedColumns: ["id"];
           }
         ];
@@ -1196,6 +1453,8 @@ export type Database = {
           rating: number;
           comment: string | null;
           submitted_at: string;
+          provider_response: string | null;
+          provider_responded_at: string | null;
         };
         Insert: {
           id?: string;
@@ -1205,6 +1464,8 @@ export type Database = {
           rating: number;
           comment?: string | null;
           submitted_at?: string;
+          provider_response?: string | null;
+          provider_responded_at?: string | null;
         };
         Update: {
           id?: string;
@@ -1214,6 +1475,8 @@ export type Database = {
           rating?: number;
           comment?: string | null;
           submitted_at?: string;
+          provider_response?: string | null;
+          provider_responded_at?: string | null;
         };
         Relationships: [
           {
@@ -1474,12 +1737,26 @@ export type Database = {
         };
         Returns: undefined;
       };
+      tl_claim_pending_email_deliveries: {
+        Args: {
+          p_batch_size: number | null;
+        };
+        Returns: Json;
+      };
       tl_commit_job: {
         Args: {
           p_record: Json | null;
           p_expected_version: number | null;
         };
         Returns: undefined;
+      };
+      tl_complete_email_delivery: {
+        Args: {
+          p_delivery_id: string | null;
+          p_success: boolean | null;
+          p_error: string | null;
+        };
+        Returns: Json;
       };
       tl_convert_booking: {
         Args: {
@@ -1522,6 +1799,28 @@ export type Database = {
         };
         Returns: number;
       };
+      tl_get_delivery_observability: {
+        Args: Record<string, never>;
+        Returns: Json;
+      };
+      tl_get_notification_preferences: {
+        Args: {
+          p_user_id: string | null;
+        };
+        Returns: Json;
+      };
+      tl_get_provider_trust_metrics: {
+        Args: {
+          p_provider_id: string | null;
+        };
+        Returns: Json;
+      };
+      tl_get_unread_notification_count: {
+        Args: {
+          p_user_id: string | null;
+        };
+        Returns: number;
+      };
       tl_list_bookings: {
         Args: {
           p_actor_id: string | null;
@@ -1529,11 +1828,72 @@ export type Database = {
         };
         Returns: Json;
       };
+      tl_list_customer_bookings: {
+        Args: {
+          p_customer_id: string | null;
+        };
+        Returns: Json;
+      };
+      tl_list_customer_transactions: {
+        Args: {
+          p_customer_id: string | null;
+        };
+        Returns: Json;
+      };
+      tl_list_in_app_notifications: {
+        Args: {
+          p_user_id: string | null;
+          p_limit: number | null;
+          p_offset: number | null;
+          p_unread_only: boolean | null;
+        };
+        Returns: Json;
+      };
+      tl_list_provider_requests: {
+        Args: {
+          p_provider_id: string | null;
+        };
+        Returns: Json;
+      };
+      tl_mark_all_notifications_read: {
+        Args: {
+          p_user_id: string | null;
+        };
+        Returns: number;
+      };
+      tl_mark_booking_read: {
+        Args: {
+          p_booking_id: string | null;
+          p_provider_id: string | null;
+        };
+        Returns: boolean;
+      };
+      tl_mark_notification_read: {
+        Args: {
+          p_notification_id: string | null;
+          p_user_id: string | null;
+        };
+        Returns: boolean;
+      };
       tl_read_booking: {
         Args: {
           p_booking_id: string | null;
           p_actor_id: string | null;
           p_actor_type: string | null;
+        };
+        Returns: Json;
+      };
+      tl_read_booking_confirmation: {
+        Args: {
+          p_public_id: string | null;
+          p_customer_id: string | null;
+        };
+        Returns: Json;
+      };
+      tl_read_customer_booking: {
+        Args: {
+          p_booking_id: string | null;
+          p_customer_id: string | null;
         };
         Returns: Json;
       };
@@ -1544,10 +1904,35 @@ export type Database = {
         };
         Returns: Json;
       };
+      tl_read_provider_request: {
+        Args: {
+          p_booking_id: string | null;
+          p_provider_id: string | null;
+        };
+        Returns: Json;
+      };
       tl_replace_provider_availability: {
         Args: {
           p_provider_id: string | null;
           p_rules: Json | null;
+        };
+        Returns: Json;
+      };
+      tl_report_marketplace_content: {
+        Args: {
+          p_reporter_user_id: string | null;
+          p_target_type: string | null;
+          p_target_id: string | null;
+          p_reason: string | null;
+          p_details: string | null;
+        };
+        Returns: Json;
+      };
+      tl_respond_to_review: {
+        Args: {
+          p_provider_id: string | null;
+          p_review_id: string | null;
+          p_response: string | null;
         };
         Returns: Json;
       };
@@ -1589,6 +1974,7 @@ export type Database = {
           p_request_id: string | null;
           p_command_hash: string | null;
           p_occurred_at: string | null;
+          p_reason: string | null;
         };
         Returns: Json;
       };
@@ -1598,6 +1984,16 @@ export type Database = {
           p_input: Json | null;
         };
         Returns: undefined;
+      };
+      tl_update_notification_preferences: {
+        Args: {
+          p_user_id: string | null;
+          p_email_notifications: boolean | null;
+          p_marketing_emails: boolean | null;
+          p_booking_updates: boolean | null;
+          p_transaction_updates: boolean | null;
+        };
+        Returns: Json;
       };
       tl_update_profile: {
         Args: {

@@ -144,5 +144,5 @@ export interface ProviderMarketplaceRepository {
   deleteBlackout(providerId: string, blackoutId: string): Promise<void>;
   setPublication(providerId: string, publish: boolean): Promise<void>;
   setNearbyOrigin(providerId: string, serviceId: string, origin: { latitude: number; longitude: number } | null): Promise<void>;
-  listPublicServices(): Promise<PublicMarketplaceService[]>;
+  listPublicServices(providerUsername?: string): Promise<PublicMarketplaceService[]>;
 }

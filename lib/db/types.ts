@@ -182,6 +182,55 @@ export interface ReviewRecord {
   rating: number;
   comment?: string;
   submittedAt: string;
+  providerResponse?: string;
+  providerRespondedAt?: string;
+}
+
+export type MarketplaceReportTargetType = "PROVIDER_PROFILE" | "REVIEW" | "SERVICE";
+export type MarketplaceReportReason = "INAPPROPRIATE_CONTENT" | "SPAM" | "FRAUD_OR_SCAM" | "HARASSMENT" | "OTHER";
+export type MarketplaceReportStatus = "PENDING" | "INVESTIGATING" | "ACTIONED" | "DISMISSED";
+
+export interface MarketplaceReportRecord {
+  id: string;
+  reporterUserId?: string | null;
+  targetType: MarketplaceReportTargetType;
+  targetId: string;
+  reason: MarketplaceReportReason;
+  details?: string;
+  status: MarketplaceReportStatus;
+  actionTaken?: string;
+  resolvedBy?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface ProviderTrustMetrics {
+  completedJobsCount: number;
+  reviewCount: number;
+  averageRating: string;
+  repeatClientCount: string | number;
+  onTimeJobsCount: number;
+  onTimeRate: string;
+  completedServices: string[];
+  reviews: Array<{
+    reviewId: string;
+    jobPublicId: string;
+    service: string;
+    rating: number;
+    comment?: string;
+    submittedAt: string;
+    providerResponse?: string;
+    providerRespondedAt?: string;
+  }>;
+  jobs: Array<{
+    publicId: string;
+    title: string;
+    category: string;
+    scope: string;
+    completedAt?: string;
+    rating?: number;
+    comment?: string;
+  }>;
 }
 
 export interface PaymentRecord {

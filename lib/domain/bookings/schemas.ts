@@ -48,3 +48,8 @@ export const finalTermsSchema = z.object({
   cancellationTerms: text(3000),
   confirmed: z.literal(true),
 });
+
+export const declineBookingSchema = z.object({
+  reason: optionalText(500),
+});
+

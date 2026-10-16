@@ -22,6 +22,11 @@ const expectedMigrations = [
   "20260926000001_reviews_trust_profile.sql",
   "20260927000000_transaction_notifications.sql",
   "20260927000001_validation_analytics.sql",
+  "20261005000000_marketplace_booking_foundation.sql",
+  "20261005000001_nigeria_admin_seed.sql",
+  "20261005000002_unified_accounts.sql",
+  "20261005000003_provider_services_availability.sql",
+  "20261005000004_provider_search.sql",
 ] as const;
 
 const expectedEvidenceMimeTypes = [
@@ -63,7 +68,7 @@ const migrationNames = (await readdir(migrationDirectory))
   .filter(name => name.endsWith(".sql"))
   .sort();
 record(
-  "Local migration sequence is the reviewed 17-file manifest",
+  "Local migration sequence is the reviewed 22-file manifest",
   JSON.stringify(migrationNames) === JSON.stringify(expectedMigrations),
 );
 

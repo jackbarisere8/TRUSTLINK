@@ -17,7 +17,10 @@ export default function SignupPage() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    setReturnTo(new URLSearchParams(window.location.search).get("returnTo") || "");
+    const timer = setTimeout(() => {
+      setReturnTo(new URLSearchParams(window.location.search).get("returnTo") || "");
+    }, 0);
+    return () => clearTimeout(timer);
   }, []);
 
   const handleSubmit = async (event: React.FormEvent) => {

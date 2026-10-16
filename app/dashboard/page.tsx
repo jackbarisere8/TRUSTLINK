@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { requireProvider } from "@/lib/auth";
 import { db } from "@/lib/db";
+import { marketplaceDb } from "@/lib/db/marketplace";
+import { BookingService } from "@/lib/domain/bookings";
 import type { JobStatus, JobSummaryRecord } from "@/lib/db/types";
 import { dateLabel } from "@/lib/format";
 import { eventLabels } from "@/lib/trust-events";
@@ -25,8 +27,13 @@ function service(job: JobSummaryRecord) {
 
 export default async function Page() {
   const user = await requireProvider();
-  const jobs = await db.listJobs(user.userId);
+  const [jobs, requests] = await Promise.all([
+    db.listJobs(user.userId),
+    new BookingService(marketplaceDb).listProviderRequests(user.userId, { id: user.userId, type: "PROVIDER" }),
+  ]);
+  const pendingRequests = requests.filter(r => r.booking.status === "REQUESTED");
   const recentJobs = [...jobs].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+
   const active = recentJobs.filter(job => !["COMPLETED", "CANCELLED"].includes(job.status));
   const currentActions = active.filter(job => providerAction[job.status]);
   const pending = active.filter(job => job.status === "SENT" || job.status === "DELIVERY_SUBMITTED");
@@ -43,6 +50,27 @@ export default async function Page() {
       <div><p className="eyebrow">Workspace</p><h1 className="interface-heading mt-3 text-[2.5rem] sm:text-[3.2rem]">Your workspace</h1><p className="mt-3 text-sm text-surface-600">Your transactions, next actions and recorded activity.</p></div>
       {jobs.length > 0 && <Button href="/dashboard/jobs/new">Create a TrustLink</Button>}
     </div>
+
+    {pendingRequests.length > 0 && (
+      <section aria-labelledby="pending-requests-banner-heading" className="mb-10 rounded-lg border border-blue-200 bg-blue-50/70 p-5 shadow-sm">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h2 id="pending-requests-banner-heading" className="text-base font-semibold text-blue-950">
+              You have {pendingRequests.length} new booking {pendingRequests.length === 1 ? "request" : "requests"} awaiting response
+            </h2>
+            <p className="mt-1 text-sm text-blue-800">
+              Respond promptly to secure clients and hold requested slots on your schedule.
+            </p>
+          </div>
+          <Link
+            href="/dashboard/requests"
+            className="inline-flex min-h-11 items-center justify-center rounded-md bg-teal-800 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-teal-900"
+          >
+            Review {pendingRequests.length === 1 ? "request" : "requests"}
+          </Link>
+        </div>
+      </section>
+    )}
 
     {!jobs.length ? <section className="border-y border-[#dbe2e3] py-12 sm:py-16" aria-labelledby="empty-workspace-heading">
       <h2 id="empty-workspace-heading" className="text-xl font-semibold">No transactions here yet</h2>

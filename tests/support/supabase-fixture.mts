@@ -16,6 +16,7 @@ const users:FixtureUser[]=[
  {id:"44444444-4444-4444-8444-444444444444",email:"metadata-admin@example.test",name:"Metadata Spoof",role:"PROVIDER",userMetadataRole:"ADMIN"},
  {id:"66666666-6666-4666-8666-666666666666",email:"marketplace@example.test",name:"Marketplace Provider",role:"PROVIDER"},
  {id:"77777777-7777-4777-8777-777777777777",email:"discovery@example.test",name:"Discovery Studio",role:"PROVIDER"},
+ {id:"88888888-8888-4888-8888-888888888888",email:"booking-customer@example.test",name:"Booking Customer",role:"CUSTOMER"},
 ];
 const sessions=new Map<string,typeof users[number]>();
 const passwords=new Map(users.map(user=>[user.id,"fixture-password-only"]));
@@ -23,7 +24,7 @@ const files=new Map<string,Buffer>();
 const signatures=new Map<string,{path:string;expires:number}>();
 const serviceKey="test-service-role-nonfunctional";
 await pg.exec(`CREATE ROLE anon; CREATE ROLE authenticated; CREATE ROLE service_role BYPASSRLS;
-CREATE SCHEMA auth; CREATE TABLE auth.users(id uuid PRIMARY KEY,raw_user_meta_data jsonb);
+CREATE SCHEMA auth; CREATE TABLE auth.users(id uuid PRIMARY KEY,email text,raw_user_meta_data jsonb);
 CREATE SCHEMA storage; CREATE TABLE storage.objects(id uuid DEFAULT gen_random_uuid(), bucket_id text); ALTER TABLE storage.objects ENABLE ROW LEVEL SECURITY; CREATE TABLE storage.buckets(id text PRIMARY KEY,name text,public boolean,file_size_limit bigint,allowed_mime_types text[]);
 CREATE FUNCTION public.uuid_generate_v4() RETURNS uuid LANGUAGE sql AS 'SELECT gen_random_uuid()';`);
 await pg.exec((await readFile("supabase/migrations/20260917000000_v0_core.sql","utf8")).replace('CREATE EXTENSION IF NOT EXISTS "uuid-ossp";',""));
@@ -45,10 +46,15 @@ await pg.exec(await readFile("supabase/migrations/20260927000000_transaction_not
 await pg.exec(await readFile("supabase/migrations/20260927000001_validation_analytics.sql","utf8"));
 await pg.exec(await readFile("supabase/migrations/20261005000000_marketplace_booking_foundation.sql","utf8"));
 await pg.exec(await readFile("supabase/migrations/20261005000001_nigeria_admin_seed.sql","utf8"));
-for(const u of users)await pg.query("INSERT INTO auth.users VALUES ($1,$2)",[u.id,{display_name:u.name}]);
+for(const u of users)await pg.query("INSERT INTO auth.users VALUES ($1,$2,$3)",[u.id,u.email,{display_name:u.name}]);
 await pg.exec(await readFile("supabase/migrations/20261005000002_unified_accounts.sql","utf8"));
 await pg.exec(await readFile("supabase/migrations/20261005000003_provider_services_availability.sql","utf8"));
 await pg.exec(await readFile("supabase/migrations/20261005000004_provider_search.sql","utf8"));
+await pg.exec(await readFile("supabase/migrations/20261014000000_public_booking_requests.sql","utf8"));
+await pg.exec(await readFile("supabase/migrations/20261014000001_provider_requests_conversion.sql","utf8"));
+await pg.exec(await readFile("supabase/migrations/20261015000000_customer_account_bookings.sql","utf8"));
+await pg.exec(await readFile("supabase/migrations/20261015000001_notifications_inbox_delivery.sql","utf8"));
+await pg.exec(await readFile("supabase/migrations/20261015000002_trust_profile_reviews_integrity.sql","utf8"));
 const discoveryProviderId="77777777-7777-4777-8777-777777777777";
 await pg.query("SELECT public.tl_enable_provider($1,$2::jsonb)",[discoveryProviderId,JSON.stringify({businessName:"Discovery Studio",headline:"Websites for growing Nigerian businesses",bio:"A Lagos-based digital studio.",serviceArea:"Ikeja, Lagos"})]);
 await pg.query("UPDATE public.profiles SET username='discovery-studio' WHERE user_id=$1",[discoveryProviderId]);
@@ -64,7 +70,7 @@ function session(u:FixtureUser) {
  sessions.set(token,u);
  return {access_token:token,refresh_token:"fixture-refresh-"+u.id,token_type:"bearer",expires_in:3600,expires_at:now+3600,user:authUser(u)};
 }
-const allowedTables=["profiles","provider_profiles","jobs","job_terms","job_participants","payments","deliveries","revisions","disputes","reviews","trust_events","evidence_files","notification_intents","public_job_records","public_transaction_events","public_marketplace_services","reference_data_releases","nigeria_states","nigeria_lgas","service_categories","service_definitions","provider_services","provider_service_durations","provider_service_areas","provider_availability_rules","provider_unavailability","marketplace_settings","booking_requests","booking_events","booking_slot_holds"];
+const allowedTables=["profiles","provider_profiles","jobs","job_terms","job_participants","payments","deliveries","revisions","disputes","reviews","trust_events","evidence_files","notification_intents","public_job_records","public_transaction_events","public_marketplace_services","reference_data_releases","nigeria_states","nigeria_lgas","service_categories","service_definitions","provider_services","provider_service_durations","provider_service_areas","provider_availability_rules","provider_unavailability","marketplace_settings","booking_requests","booking_events","booking_slot_holds","notification_preferences","in_app_notifications","email_deliveries","marketplace_reports"];
 const server=http.createServer(async(req,res)=>{
  const url=new URL(req.url!,"http://127.0.0.1:54329");
  const send=(status:number,data:unknown)=>{res.writeHead(status,{"Content-Type":"application/json"});res.end(JSON.stringify(data));};
@@ -86,7 +92,7 @@ const server=http.createServer(async(req,res)=>{
     if(users.some(user=>user.email===email))return send(422,{message:"User already registered"});
     const u:FixtureUser={id:randomUUID(),email,name,role:"CUSTOMER"};
     users.push(u);passwords.set(u.id,input.password);
-    await pg.query("INSERT INTO auth.users VALUES ($1,$2)",[u.id,{display_name:name}]);
+    await pg.query("INSERT INTO auth.users VALUES ($1,$2,$3)",[u.id,email,{display_name:name}]);
     return send(200,session(u));
   }
   if(url.pathname==="/auth/v1/recover"&&req.method==="POST"){
@@ -127,8 +133,15 @@ const server=http.createServer(async(req,res)=>{
     else if(name==="tl_enable_provider")result=await pg.query("SELECT public.tl_enable_provider($1,$2) AS value",[input.p_user_id,input.p_input]);
     else if(name==="tl_create_booking")result=await pg.query("SELECT public.tl_create_booking($1,$2,$3,$4) AS value",[JSON.stringify(input.p_record),input.p_actor_id,input.p_request_id,input.p_command_hash]);
     else if(name==="tl_read_booking")result=await pg.query("SELECT public.tl_read_booking($1,$2,$3) AS value",[input.p_booking_id,input.p_actor_id,input.p_actor_type]);
+    else if(name==="tl_read_booking_confirmation")result=await pg.query("SELECT public.tl_read_booking_confirmation($1,$2) AS value",[input.p_public_id,input.p_customer_id]);
     else if(name==="tl_list_bookings")result=await pg.query("SELECT public.tl_list_bookings($1,$2) AS value",[input.p_actor_id,input.p_actor_type]);
-    else if(name==="tl_transition_booking")result=await pg.query("SELECT public.tl_transition_booking($1,$2,$3,$4,$5,$6,$7,$8) AS value",[input.p_booking_id,input.p_actor_id,input.p_actor_type,input.p_next_status,input.p_expected_version,input.p_request_id,input.p_command_hash,input.p_occurred_at]);
+    else if(name==="tl_transition_booking")result=await pg.query("SELECT public.tl_transition_booking($1,$2,$3,$4,$5,$6,$7,$8,$9) AS value",[input.p_booking_id,input.p_actor_id,input.p_actor_type,input.p_next_status,input.p_expected_version,input.p_request_id,input.p_command_hash,input.p_occurred_at,input.p_reason||null]);
+    else if(name==="tl_list_provider_requests")result=await pg.query("SELECT public.tl_list_provider_requests($1) AS value",[input.p_provider_id]);
+    else if(name==="tl_read_provider_request")result=await pg.query("SELECT public.tl_read_provider_request($1,$2) AS value",[input.p_booking_id,input.p_provider_id]);
+    else if(name==="tl_mark_booking_read")result=await pg.query("SELECT public.tl_mark_booking_read($1,$2) AS value",[input.p_booking_id,input.p_provider_id]);
+    else if(name==="tl_list_customer_bookings")result=await pg.query("SELECT public.tl_list_customer_bookings($1) AS value",[input.p_customer_id]);
+    else if(name==="tl_read_customer_booking")result=await pg.query("SELECT public.tl_read_customer_booking($1,$2) AS value",[input.p_booking_id,input.p_customer_id]);
+    else if(name==="tl_list_customer_transactions")result=await pg.query("SELECT public.tl_list_customer_transactions($1) AS value",[input.p_customer_id]);
     else if(name==="tl_convert_booking")result=await pg.query("SELECT public.tl_convert_booking($1,$2,$3,$4,$5,$6,$7) AS value",[input.p_booking_id,input.p_provider_id,input.p_expected_version,input.p_request_id,input.p_command_hash,JSON.stringify(input.p_job_record),input.p_occurred_at]);
     else if(name==="tl_expire_bookings")result=await pg.query("SELECT public.tl_expire_bookings($1) AS value",[input.p_now]);
     else if(name==="tl_upsert_provider_service")result=await pg.query("SELECT public.tl_upsert_provider_service($1,$2,$3) AS value",[input.p_provider_id,input.p_service_id,input.p_input]);
@@ -139,6 +152,18 @@ const server=http.createServer(async(req,res)=>{
     else if(name==="tl_set_provider_publication")result=await pg.query("SELECT public.tl_set_provider_publication($1,$2) AS value",[input.p_provider_id,input.p_publish]);
     else if(name==="tl_set_provider_service_origin")result=await pg.query("SELECT public.tl_set_provider_service_origin($1,$2,$3,$4) AS value",[input.p_provider_id,input.p_service_id,input.p_latitude,input.p_longitude]);
     else if(name==="tl_search_marketplace_services")result=await pg.query("SELECT public.tl_search_marketplace_services($1) AS value",[input.p_input]);
+    else if(name==="tl_list_in_app_notifications")result=await pg.query("SELECT public.tl_list_in_app_notifications($1,$2,$3,$4) AS value",[input.p_user_id,input.p_limit,input.p_offset,input.p_unread_only]);
+    else if(name==="tl_get_unread_notification_count")result=await pg.query("SELECT public.tl_get_unread_notification_count($1) AS value",[input.p_user_id]);
+    else if(name==="tl_mark_notification_read")result=await pg.query("SELECT public.tl_mark_notification_read($1,$2) AS value",[input.p_notification_id,input.p_user_id]);
+    else if(name==="tl_mark_all_notifications_read")result=await pg.query("SELECT public.tl_mark_all_notifications_read($1) AS value",[input.p_user_id]);
+    else if(name==="tl_get_notification_preferences")result=await pg.query("SELECT public.tl_get_notification_preferences($1) AS value",[input.p_user_id]);
+    else if(name==="tl_update_notification_preferences")result=await pg.query("SELECT public.tl_update_notification_preferences($1,$2,$3,$4,$5) AS value",[input.p_user_id,input.p_email_notifications,input.p_marketing_emails,input.p_booking_updates,input.p_transaction_updates]);
+    else if(name==="tl_claim_pending_email_deliveries")result=await pg.query("SELECT public.tl_claim_pending_email_deliveries($1) AS value",[input.p_batch_size]);
+    else if(name==="tl_complete_email_delivery")result=await pg.query("SELECT public.tl_complete_email_delivery($1,$2,$3) AS value",[input.p_delivery_id,input.p_success,input.p_error||null]);
+    else if(name==="tl_get_delivery_observability")result=await pg.query("SELECT public.tl_get_delivery_observability() AS value");
+    else if(name==="tl_get_provider_trust_metrics")result=await pg.query("SELECT public.tl_get_provider_trust_metrics($1) AS value",[input.p_provider_id]);
+    else if(name==="tl_respond_to_review")result=await pg.query("SELECT public.tl_respond_to_review($1,$2,$3) AS value",[input.p_provider_id,input.p_review_id,input.p_response]);
+    else if(name==="tl_report_marketplace_content")result=await pg.query("SELECT public.tl_report_marketplace_content($1,$2,$3,$4,$5) AS value",[input.p_reporter_user_id||null,input.p_target_type,input.p_target_id,input.p_reason,input.p_details||null]);
     else return send(404,{message:"RPC not found"});
     return send(200,(result.rows[0] as {value:unknown}).value);
   }

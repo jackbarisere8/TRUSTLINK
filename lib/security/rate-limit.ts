@@ -98,6 +98,7 @@ export const rateLimitPolicies = {
   transactionRecord: { limit: 40, windowMs: 5 * 60_000 },
   evidenceAddress: { limit: 30, windowMs: 15 * 60_000 },
   evidenceRecord: { limit: 15, windowMs: 15 * 60_000 },
+  marketplaceReport: { limit: 10, windowMs: 15 * 60_000 },
 } satisfies Record<string, RateLimitPolicy>;
 
 export function consumeRateLimit(scope: string, identifier: string, policy: RateLimitPolicy) {
