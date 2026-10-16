@@ -1,4 +1,17 @@
 {
   "typescript.tsdk": "node_modules/typescript/lib",
-  "typescript.enablePromptUseWorkspaceTsdk": true
+  "typescript.enablePromptUseWorkspaceTsdk": true,
+  "files.associations": {
+    "*.sql": "postgres"
+  },
+  "mssql.intelliSense.enableErrorChecking": false,
+  "mssql.intelliSense.enableIntelliSense": false,
+  "errorlens.exclude": [
+    "**/*.sql"
+  ],
+  "cSpell.ignorePaths": [
+    "**/*.sql",
+    "**/supabase/migrations/**",
+    "**/*.generated.ts"
+  ]
 }

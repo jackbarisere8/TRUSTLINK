@@ -1,7 +1,12 @@
 -- Phase 10: Notification inbox, unread state, preferences, and idempotent delivery worker
 BEGIN;
 
-ALTER TABLE IF EXISTS auth.users ADD COLUMN IF NOT EXISTS email text;
+DO $$
+BEGIN
+  ALTER TABLE IF EXISTS auth.users ADD COLUMN IF NOT EXISTS email text;
+EXCEPTION WHEN OTHERS THEN
+  NULL;
+END $$;
 
 -- 1. User Notification Preferences
 CREATE TABLE IF NOT EXISTS public.notification_preferences (
