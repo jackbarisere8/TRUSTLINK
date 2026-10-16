@@ -461,4 +461,3 @@ test("Phase 14 Gate: Database PostgreSQL RPC verification for complete lifecycle
 
   await pg.close();
 });
-
