@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { ShieldCheck, Zap } from "lucide-react";
 import { Navbar } from "@/components/navigation/navbar";
 import { Footer } from "@/components/navigation/footer";
 import { CareerAtlasView } from "@/components/explore/career-atlas-view";
@@ -31,12 +32,14 @@ export default function Page() {
             <p className="mt-3.5 max-w-2xl text-base text-surface-700 sm:text-lg">
               Explore hands-on vocational trades, energy engineering, and digital craft pathways across Nigeria with clear toolkits and apprenticeship routes.
             </p>
-            <div className="mt-6 flex flex-wrap items-center gap-3 text-xs text-surface-500">
-              <span className="rounded-md bg-white/80 border border-surface-200/80 px-2.5 py-1 font-mono">
-                🛡️ Non-Commercial Minor Safety Active
+            <div className="mt-6 flex flex-wrap items-center gap-3 text-xs text-surface-600">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-white/90 border border-surface-200/80 px-3 py-1 font-medium shadow-xs backdrop-blur-xs">
+                <ShieldCheck className="size-3.5 text-teal-600" />
+                Non-Commercial Minor Safety Active
               </span>
-              <span className="rounded-md bg-white/80 border border-surface-200/80 px-2.5 py-1 font-mono">
-                ⚡ Direct Handoff to TrustLink Masters
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-white/90 border border-surface-200/80 px-3 py-1 font-medium shadow-xs backdrop-blur-xs">
+                <Zap className="size-3.5 text-amber-500" />
+                Direct Handoff to TrustLink Masters
               </span>
             </div>
           </div>

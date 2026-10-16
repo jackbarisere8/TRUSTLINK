@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { ApprenticeshipBridge } from "@/components/explore/apprenticeship-bridge";
+import { Clock, Wrench, CheckCircle2, ArrowRight, FileText, Sparkles, ChevronRight, X } from "lucide-react";
 
 interface PracticeBlueprint {
   id: string;
@@ -197,73 +198,90 @@ export function LearnView() {
 
       {/* ── Practice Blueprints Grid ── */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {filtered.map((bp) => (
-          <article
-            key={bp.id}
-            className="bg-white border border-surface-200 rounded-xl p-6 hover:shadow-card-md hover:border-surface-300 transition-all flex flex-col justify-between"
-          >
-            <div className="space-y-4">
-              <div className="flex items-center justify-between">
-                <span className="text-2xs font-bold  px-2 py-0.5 rounded bg-surface-100 text-navy-900">
-                  {bp.category}
-                </span>
-                <span className="text-2xs font-semibold px-2 py-0.5 rounded bg-surface-100 text-surface-700">
-                  {bp.difficulty} · {bp.estimatedTime}
-                </span>
+        {filtered.map((bp) => {
+          const diffBadgeClass =
+            bp.difficulty === "Beginner"
+              ? "bg-emerald-50 text-emerald-800 border-emerald-200/70"
+              : bp.difficulty === "Intermediate"
+              ? "bg-blue-50 text-blue-800 border-blue-200/70"
+              : "bg-purple-50 text-purple-800 border-purple-200/70";
+
+          return (
+            <article
+              key={bp.id}
+              className="group relative flex flex-col justify-between rounded-2xl border border-surface-200/90 bg-white p-6 sm:p-7 shadow-card hover:shadow-card-lg hover:border-teal-500/40 transition-all duration-300 hover:-translate-y-1"
+            >
+              <div className="space-y-4">
+                <div className="flex items-center justify-between">
+                  <span className="text-2xs font-bold uppercase tracking-wider px-2.5 py-1 rounded-md bg-surface-100 text-navy-900 border border-surface-200/60">
+                    {bp.category}
+                  </span>
+                  <div className="flex items-center gap-1.5 text-2xs font-semibold">
+                    <span className={`px-2 py-0.5 rounded border ${diffBadgeClass}`}>
+                      {bp.difficulty}
+                    </span>
+                    <span className="inline-flex items-center gap-1 text-surface-500 bg-surface-50 border border-surface-200/60 px-2 py-0.5 rounded">
+                      <Clock className="size-3 text-surface-400" aria-hidden="true" />
+                      {bp.estimatedTime}
+                    </span>
+                  </div>
+                </div>
+
+                <div>
+                  <h3 className="font-serif text-xl text-navy-950 font-normal leading-snug group-hover:text-teal-800 transition-colors">
+                    {bp.title}
+                  </h3>
+                  <p className="text-xs text-surface-600 mt-2 leading-relaxed line-clamp-2">
+                    {bp.description}
+                  </p>
+                </div>
+
+                {/* Realistic Client Scenario */}
+                <div className="p-3.5 bg-surface-50/80 rounded-xl border border-surface-200/80 space-y-1.5">
+                  <p className="text-2xs font-bold uppercase tracking-wider text-surface-400 flex items-center gap-1">
+                    <FileText className="size-3 text-teal-600" aria-hidden="true" />
+                    Practice Scenario
+                  </p>
+                  <p className="text-xs text-surface-700 italic line-clamp-2">
+                    &ldquo;{bp.clientScenario}&rdquo;
+                  </p>
+                </div>
+
+                {/* Evidence Produced */}
+                <div>
+                  <p className="text-2xs font-bold uppercase tracking-wider text-surface-400 mb-1.5">
+                    Example Deliverables
+                  </p>
+                  <ul className="space-y-1.5 text-xs text-surface-600">
+                    {bp.deliverablesEvidence.slice(0, 2).map((item, idx) => (
+                      <li key={idx} className="flex items-start gap-2">
+                        <CheckCircle2 className="size-3.5 text-teal-600 mt-0.5 flex-shrink-0" aria-hidden="true" />
+                        <span className="line-clamp-1">{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
               </div>
 
-              <div>
-                <h3 className="font-sans text-xl text-navy-900 font-normal leading-snug">
-                  {bp.title}
-                </h3>
-                <p className="text-xs text-surface-500 mt-1.5 leading-relaxed line-clamp-2">
-                  {bp.description}
-                </p>
+              <div className="pt-4 mt-5 border-t border-surface-100 flex items-center justify-between gap-3">
+                <button
+                  type="button"
+                  onClick={() => setActiveBlueprint(bp)}
+                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-teal-700 hover:text-teal-800 group-hover:translate-x-0.5 transition-transform"
+                >
+                  <span>Full Brief &amp; Checklist</span>
+                  <ArrowRight className="size-3.5" aria-hidden="true" />
+                </button>
+                <Link
+                  href={`/explore?career=${encodeURIComponent(bp.careerSlug)}`}
+                  className="text-2xs font-semibold text-surface-600 hover:text-navy-900 border-b border-surface-300 pb-0.5 transition-colors"
+                >
+                  Career Track →
+                </Link>
               </div>
-
-              {/* Realistic Client Scenario */}
-              <div className="p-3 bg-surface-50 rounded-lg border border-surface-200 space-y-1">
-                <p className="text-2xs font-bold  text-surface-400">
-                  Practice scenario
-                </p>
-                <p className="text-xs text-surface-600 italic line-clamp-2">
-                  &ldquo;{bp.clientScenario}&rdquo;
-                </p>
-              </div>
-
-              {/* Evidence Produced */}
-              <div>
-                <p className="text-2xs font-bold  text-surface-400 mb-1">
-                  Example deliverables:
-                </p>
-                <ul className="space-y-1 text-xs text-surface-600">
-                  {bp.deliverablesEvidence.slice(0, 2).map((item, idx) => (
-                    <li key={idx} className="flex items-start gap-1.5">
-                      <span className="text-surface-600 font-bold flex-shrink-0">✓</span>
-                      <span className="line-clamp-1">{item}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </div>
-
-            <div className="pt-4 mt-4 border-t border-surface-100 flex items-center justify-between gap-3">
-              <button
-                type="button"
-                onClick={() => setActiveBlueprint(bp)}
-                className="text-xs font-semibold text-teal-600 hover:text-teal-700"
-              >
-                View Full Brief &amp; Checklist →
-              </button>
-              <Link
-                href={`/explore?career=${encodeURIComponent(bp.careerSlug)}`}
-                className="text-2xs font-bold  text-surface-500 hover:text-navy-900"
-              >
-                Career Info
-              </Link>
-            </div>
-          </article>
-        ))}
+            </article>
+          );
+        })}
       </div>
 
       {/* ── BLUEPRINT DETAIL MODAL ── */}
