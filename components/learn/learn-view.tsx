@@ -5,6 +5,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Button } from "@/components/ui/button";
+import { ApprenticeshipBridge } from "@/components/explore/apprenticeship-bridge";
 
 interface PracticeBlueprint {
   id: string;
@@ -335,7 +336,7 @@ export function LearnView() {
               </p>
             </div>
 
-            <div className="pt-2 flex items-center justify-end gap-3">
+            <div className="pt-2 flex flex-col sm:flex-row items-center justify-end gap-3">
               <Button
                 type="button"
                 variant="outline"
@@ -343,6 +344,13 @@ export function LearnView() {
                 onClick={() => setActiveBlueprint(null)}
               >
                 Close
+              </Button>
+              <Button
+                href={`/opportunities?career=${activeBlueprint.careerSlug}`}
+                variant="outline"
+                size="sm"
+              >
+                Find Apprenticeships →
               </Button>
               <Button
                 href="/signup"
@@ -355,6 +363,9 @@ export function LearnView() {
           </div>
         </Dialog>
       )}
+
+      {/* ── The Apprenticeship Bridge Section ── */}
+      <ApprenticeshipBridge />
     </div>
   );
 }

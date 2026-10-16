@@ -2,11 +2,45 @@ import { Suspense } from "react";
 import { Navbar } from "@/components/navigation/navbar";
 import { Footer } from "@/components/navigation/footer";
 import { LearnView } from "@/components/learn/learn-view";
+import { EcosystemSubnav } from "@/components/explore/ecosystem-subnav";
+import { AntigravityCanvas } from "@/components/ui/antigravity-canvas";
+
 export const metadata = {
-  title: "Learning & practice",
-  description: "Use a project outline to decide what to practise next.",
+  title: "Learning Blueprints & Practice - TrustLink",
+  description: "Practical project outlines, milestone checklists, and toolkit requirements for Nigerian vocational and technical trades.",
   alternates: {
     canonical: "/learn",
   },
 };
-export default function Page(){return <><Navbar/><main id="main-content" className="pb-16"><header className="shell pt-12 pb-10 border-b"><p className="eyebrow">Explore · Pilot</p><h1 className="text-3xl sm:text-4xl mt-4 mb-5">Learning & practice</h1><p className="text-surface-600 max-w-2xl">Use a project outline to decide what to practise next.</p><p className="text-xs leading-6 text-surface-500 mt-5 max-w-2xl">Pilot resource library. These outlines are not accredited courses or verified qualifications.</p></header><section className="shell pt-10"><Suspense fallback={<p role="status">Loading resources…</p>}><LearnView/></Suspense></section></main><Footer/></>;}
+
+export default function Page() {
+  return (
+    <>
+      <Navbar />
+      <EcosystemSubnav />
+      <main id="main-content" className="pb-20">
+        <header className="relative overflow-hidden border-b border-[#dbe2e3] bg-gradient-to-b from-[#f8faf9] via-[#f1f6f4] to-[#edf3f1] pt-14 pb-12">
+          <AntigravityCanvas className="opacity-60" />
+          <div className="pointer-events-none absolute -top-24 -left-24 h-72 w-72 rounded-full bg-teal-500/10 blur-3xl" aria-hidden="true" />
+          <div className="shell relative z-10">
+            <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-teal-500/30 bg-white/80 px-3.5 py-1 text-xs font-semibold text-teal-800 backdrop-blur-sm shadow-sm">
+              <span className="h-1.5 w-1.5 rounded-full bg-teal-500 animate-pulse" />
+              <span>Verifiable Practice Blueprints</span>
+            </div>
+            <h1 className="text-3xl font-semibold text-navy-900 sm:text-4xl lg:text-5xl">Learning &amp; Practice</h1>
+            <p className="mt-3.5 max-w-2xl text-base text-surface-700 sm:text-lg">
+              Use hands-on project blueprints to master physical tools, electrical schematics, and digital frameworks with clear milestone checklists.
+            </p>
+          </div>
+        </header>
+
+        <section className="shell pt-10">
+          <Suspense fallback={<p role="status">Loading practice blueprints…</p>}>
+            <LearnView />
+          </Suspense>
+        </section>
+      </main>
+      <Footer />
+    </>
+  );
+}

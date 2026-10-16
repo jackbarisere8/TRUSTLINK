@@ -10,6 +10,7 @@ import {
   type CareerCategory,
 } from "@/lib/discovery/careers";
 import { Button } from "@/components/ui/button";
+import { ApprenticeshipBridge } from "./apprenticeship-bridge";
 
 const ALL_CATEGORIES: ("All" | CareerCategory)[] = [
   "All",
@@ -358,19 +359,29 @@ function CareerAtlasState({
                 variant="outline"
                 size="md"
               >
-                View Skill &amp; Practice Blueprint
+                View Skill Blueprint
+              </Button>
+              <Button
+                href={`/providers?q=${encodeURIComponent(activeCareerModal.title)}`}
+                variant="outline"
+                size="md"
+              >
+                Find Masters on TrustLink →
               </Button>
               <Button
                 href={`/opportunities?career=${activeCareerModal.slug}`}
                 variant="primary"
                 size="md"
               >
-                View opportunity examples →
+                View Opportunities →
               </Button>
             </div>
           </div>
         </Dialog>
       )}
+
+      {/* ── The Apprenticeship Bridge Section ── */}
+      <ApprenticeshipBridge />
     </div>
   );
 }

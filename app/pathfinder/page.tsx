@@ -2,5 +2,45 @@ import { Suspense } from "react";
 import { Navbar } from "@/components/navigation/navbar";
 import { Footer } from "@/components/navigation/footer";
 import { PathfinderQuiz } from "@/components/pathfinder/pathfinder-quiz";
-export const metadata={title:"Find a practical starting point",description:"Explore paths based on your interests, experience and preferred work style."};
-export default function Page(){return <><Navbar/><main id="main-content" className="pb-16"><header className="shell pt-12 pb-10 border-b"><p className="eyebrow">Explore · Pilot</p><h1 className="text-3xl sm:text-4xl mt-4 mb-5">Find a practical starting point</h1><p className="text-surface-600 max-w-2xl">Explore paths based on your interests, experience and preferred work style.</p><p className="text-xs leading-6 text-surface-500 mt-5 max-w-2xl">Pilot questionnaire. Suggestions are based on a small editorial taxonomy, not validated career or labour-market predictions.</p></header><section className="shell pt-10"><Suspense fallback={<p role="status">Loading resources…</p>}><PathfinderQuiz/></Suspense></section></main><Footer/></>;}
+import { EcosystemSubnav } from "@/components/explore/ecosystem-subnav";
+import { AntigravityCanvas } from "@/components/ui/antigravity-canvas";
+
+export const metadata = {
+  title: "Pathfinder Directional Quiz - TrustLink",
+  description: "Explore career and vocational trade pathways based on your practical strengths, interests, and preferred work styles.",
+  alternates: {
+    canonical: "/pathfinder",
+  },
+};
+
+export default function Page() {
+  return (
+    <>
+      <Navbar />
+      <EcosystemSubnav />
+      <main id="main-content" className="pb-20">
+        <header className="relative overflow-hidden border-b border-[#dbe2e3] bg-gradient-to-b from-[#f8faf9] via-[#f1f6f4] to-[#edf3f1] pt-14 pb-12">
+          <AntigravityCanvas className="opacity-60" />
+          <div className="pointer-events-none absolute -top-24 -left-24 h-72 w-72 rounded-full bg-teal-500/10 blur-3xl" aria-hidden="true" />
+          <div className="shell relative z-10">
+            <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-teal-500/30 bg-white/80 px-3.5 py-1 text-xs font-semibold text-teal-800 backdrop-blur-sm shadow-sm">
+              <span className="h-1.5 w-1.5 rounded-full bg-teal-500 animate-pulse" />
+              <span>Directional Guidance &amp; Work Styles</span>
+            </div>
+            <h1 className="text-3xl font-semibold text-navy-900 sm:text-4xl lg:text-5xl">Pathfinder Quiz</h1>
+            <p className="mt-3.5 max-w-2xl text-base text-surface-700 sm:text-lg">
+              Answer a few questions about your technical interests, physical work preferences, and problem-solving habits to discover suitable Nigerian trade and tech pathways.
+            </p>
+          </div>
+        </header>
+
+        <section className="shell pt-10">
+          <Suspense fallback={<p role="status">Loading quiz…</p>}>
+            <PathfinderQuiz />
+          </Suspense>
+        </section>
+      </main>
+      <Footer />
+    </>
+  );
+}
