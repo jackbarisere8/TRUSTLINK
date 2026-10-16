@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Navbar } from "@/components/navigation/navbar";
@@ -13,8 +12,12 @@ import type { PublicMarketplaceService } from "@/lib/domain/provider-marketplace
 import { ReportButton } from "@/components/reviews/report-modal";
 import { ProviderResponseForm } from "@/components/reviews/provider-response-form";
 
+import { JsonLd } from "@/components/seo/json-ld";
+import { generateProviderProfileMetadata } from "@/lib/reputation/metadata";
+
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Trust Profile", description: "Transaction history from completed TrustLink records." };
+
+export const generateMetadata = generateProviderProfileMetadata;
 
 function excerpt(value: string) {
   const plain = value.replace(/\s+/g, " ").trim();
@@ -76,7 +79,48 @@ export default async function Page({ params, searchParams }: { params: Promise<{
   const feedback = reviewsList.length > 0 ? [] : jobs.filter(job => job.rating || job.comment);
   const recordHref = (publicId: string) => example ? "/#preview" : "/j/" + publicId;
 
-  return <><Navbar/><main id="main-content" className="shell max-w-4xl pb-20 pt-10 sm:pt-16">
+  const baseUrl = process.env.NEXT_PUBLIC_APP_URL || "https://trustlink.ng";
+  const jsonLdData: Record<string, unknown> = {
+    "@context": "https://schema.org",
+    "@type": "ProfessionalService",
+    name,
+    url: `${baseUrl}/p/${encodeURIComponent(username)}`,
+    ...(headline ? { headline } : {}),
+    ...(bio ? { description: bio } : {}),
+    ...(location ? {
+      address: {
+        "@type": "PostalAddress",
+        addressLocality: location,
+        addressCountry: "NG",
+      },
+    } : {}),
+    ...(reviewCount > 0 && averageRating !== "—" ? {
+      aggregateRating: {
+        "@type": "AggregateRating",
+        ratingValue: averageRating,
+        reviewCount,
+        bestRating: "5",
+        worstRating: "1",
+      },
+    } : {}),
+    ...(marketplace.services.length > 0 ? {
+      hasOfferCatalog: {
+        "@type": "OfferCatalog",
+        name: `${name}’s Services`,
+        itemListElement: marketplace.services.map(s => ({
+          "@type": "Offer",
+          itemOffered: {
+            "@type": "Service",
+            name: s.publicTitle,
+            description: s.description,
+          },
+          priceCurrency: "NGN",
+        })),
+      },
+    } : {}),
+  };
+
+  return <><Navbar/><JsonLd data={jsonLdData}/><main id="main-content" className="shell max-w-4xl pb-20 pt-10 sm:pt-16">
     {example && <p className="notice mb-8">Illustrative Trust Profile · The person and completed work shown here are examples, not live transaction evidence.</p>}
     <header className="border-b border-[#dbe2e3] pb-9">
       <div className="flex flex-wrap items-start justify-between gap-4">

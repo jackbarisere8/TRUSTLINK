@@ -4,6 +4,9 @@ import { Footer } from "@/components/navigation/footer";
 export const metadata = {
   title: "Terms of Service",
   description: "Terms of Service governing the use of TrustLink Web.",
+  alternates: {
+    canonical: "/terms",
+  },
 };
 
 export default function TermsPage() {

@@ -3,6 +3,8 @@
 import { useState, useTransition } from "react";
 import { moderateProviderAction } from "@/app/actions/admin";
 
+import { Dialog } from "@/components/ui/dialog";
+
 interface ProviderModerationControlProps {
   providerId: string;
   currentStatus: string;
@@ -72,9 +74,9 @@ export function ProviderModerationControl({ providerId, currentStatus }: Provide
       </div>
 
       {isOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" role="dialog" aria-modal="true">
+        <Dialog onClose={() => setIsOpen(false)} label={`Confirm moderation: ${selectedAction}`}>
           <div className="w-full max-w-md rounded-lg border border-surface-200 bg-white p-6 shadow-xl">
-            <h3 className="text-base font-semibold text-navy-900">
+            <h3 id="moderation-dialog-title" className="text-base font-semibold text-navy-900">
               Confirm Moderation: {selectedAction} Provider
             </h3>
             <p className="mt-1 text-xs text-surface-600">
@@ -122,7 +124,7 @@ export function ProviderModerationControl({ providerId, currentStatus }: Provide
               </div>
             </form>
           </div>
-        </div>
+        </Dialog>
       )}
     </div>
   );

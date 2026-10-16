@@ -10,9 +10,19 @@ import { ProviderCard } from "@/components/providers/provider-results";
 import { getProviderSearchCatalog, getProviderSearchRepository } from "@/lib/db/provider-search";
 import type { ProviderSearchFilters, ProviderSearchPage } from "@/lib/domain/provider-search";
 
+import { JsonLd } from "@/components/seo/json-ld";
+
 export const metadata = {
   title: "TrustLink - Find providers and keep the work on record",
   description: "Find published service providers, compare their public TrustLink record, and keep the agreement, delivery and outcome clear.",
+  alternates: {
+    canonical: "/",
+  },
+  openGraph: {
+    title: "TrustLink - Find providers and keep the work on record",
+    description: "Find published service providers, compare their public TrustLink record, and keep the agreement, delivery and outcome clear.",
+    url: "/",
+  },
 };
 export const dynamic = "force-dynamic";
 
@@ -36,7 +46,31 @@ async function discoveryData(){
 
 export default async function Page() {
   const {catalog,preview}=await discoveryData();
-  return <><Navbar/><main id="main-content">
+  const baseUrl = process.env.NEXT_PUBLIC_APP_URL || "https://trustlink.ng";
+  const structuredData = [
+    {
+      "@context": "https://schema.org",
+      "@type": "WebSite",
+      name: "TrustLink",
+      url: baseUrl,
+      description: "Turn informal service agreements into clear, shareable, and verifiable transactions.",
+      potentialAction: {
+        "@type": "SearchAction",
+        target: `${baseUrl}/providers?q={search_term_string}`,
+        "query-input": "required name=search_term_string",
+      },
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "Organization",
+      name: "TrustLink",
+      url: baseUrl,
+      logo: `${baseUrl}/icon.png`,
+      description: "Structured transaction and marketplace platform for Nigerian service providers and clients.",
+    },
+  ];
+
+  return <><Navbar/><JsonLd data={structuredData}/><main id="main-content">
     <section className="border-b border-[#dbe2e3] bg-[#f4f6f3] py-14 sm:py-20 lg:py-24">
       <div className="shell grid items-center gap-12 lg:grid-cols-[1.08fr_.92fr] lg:gap-16">
         <div className="max-w-2xl">

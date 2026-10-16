@@ -6,6 +6,15 @@ export const metadata = {
   title: "How TrustLink Works",
   description:
     "Learn how independent Nigerian service providers and clients use TrustLink to turn informal agreements into structured, evidence-backed transactions.",
+  alternates: {
+    canonical: "/how-it-works",
+  },
+  openGraph: {
+    title: "How TrustLink Works",
+    description:
+      "Learn how independent Nigerian service providers and clients use TrustLink to turn informal agreements into structured, evidence-backed transactions.",
+    url: "/how-it-works",
+  },
 };
 
 const STEPS = [

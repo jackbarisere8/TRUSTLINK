@@ -10,7 +10,20 @@ import { parseProviderSearchParams, type ProviderSearchFilters, type SearchParam
 import { consumeRateLimit, rateLimitPolicies } from "@/lib/security/rate-limit";
 import { currentClientAddress } from "@/lib/security/request";
 
-export const metadata:Metadata={title:"Find a provider | TrustLink",description:"Search active TrustLink providers by service, broad area, remote delivery, availability, and distance."};
+export const metadata: Metadata = {
+  title: "Find a provider | TrustLink",
+  description: "Search active TrustLink providers by service, broad area, remote delivery, availability, and distance.",
+  alternates: {
+    canonical: "/providers",
+  },
+  openGraph: {
+    title: "Find a provider | TrustLink",
+    description: "Search active TrustLink providers by service, broad area, remote delivery, availability, and distance.",
+    url: "/providers",
+    siteName: "TrustLink",
+    locale: "en_NG",
+  },
+};
 
 function canonical(filters:ProviderSearchFilters,page=filters.page):SearchParamInput {
   return {q:filters.q,category:filters.category,state:filters.state,lga:filters.lga,remote:filters.remote?"1":undefined,date:filters.date,nearby:filters.nearby?"1":undefined,radius:String(filters.radiusKm),sort:filters.sort,page:String(page)};

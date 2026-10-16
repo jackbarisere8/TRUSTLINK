@@ -7,6 +7,14 @@ import { HeroRecord } from "@/components/home/hero-record";
 export const metadata = {
   title: "TrustLink for independent providers",
   description: "Record service terms, send a client link, and keep delivery and revisions connected to the agreement.",
+  alternates: {
+    canonical: "/for-providers",
+  },
+  openGraph: {
+    title: "TrustLink for independent providers",
+    description: "Record service terms, send a client link, and keep delivery and revisions connected to the agreement.",
+    url: "/for-providers",
+  },
 };
 
 const moments = [

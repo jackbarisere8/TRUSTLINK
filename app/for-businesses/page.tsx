@@ -7,6 +7,14 @@ import { HeroRecord } from "@/components/home/hero-record";
 export const metadata = {
   title: "TrustLink for clients and businesses",
   description: "Review service terms, accept a shared agreement, inspect delivery and request revisions against the agreed scope.",
+  alternates: {
+    canonical: "/for-businesses",
+  },
+  openGraph: {
+    title: "TrustLink for clients and businesses",
+    description: "Review service terms, accept a shared agreement, inspect delivery and request revisions against the agreed scope.",
+    url: "/for-businesses",
+  },
 };
 
 const clientActions = [

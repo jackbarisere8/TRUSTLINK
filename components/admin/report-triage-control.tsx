@@ -3,6 +3,8 @@
 import { useState, useTransition } from "react";
 import { triageReportAction } from "@/app/actions/admin";
 
+import { Dialog } from "@/components/ui/dialog";
+
 interface ReportTriageControlProps {
   reportId: string;
   currentStatus: string;
@@ -74,9 +76,9 @@ export function ReportTriageControl({ reportId, currentStatus }: ReportTriageCon
       </div>
 
       {isOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" role="dialog" aria-modal="true">
+        <Dialog onClose={() => setIsOpen(false)} label={`Triage report: Mark as ${status}`}>
           <div className="w-full max-w-md rounded-lg border border-surface-200 bg-white p-6 shadow-xl">
-            <h3 className="text-base font-semibold text-navy-900">
+            <h3 id="triage-dialog-title" className="text-base font-semibold text-navy-900">
               Triage Report: Mark as {status}
             </h3>
 
@@ -135,7 +137,7 @@ export function ReportTriageControl({ reportId, currentStatus }: ReportTriageCon
               </div>
             </form>
           </div>
-        </div>
+        </Dialog>
       )}
     </div>
   );

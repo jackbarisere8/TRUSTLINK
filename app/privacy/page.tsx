@@ -4,6 +4,9 @@ import { Footer } from "@/components/navigation/footer";
 export const metadata = {
   title: "Privacy Policy",
   description: "Privacy Policy explaining how TrustLink handles data and transaction records.",
+  alternates: {
+    canonical: "/privacy",
+  },
 };
 
 export default function PrivacyPage() {
