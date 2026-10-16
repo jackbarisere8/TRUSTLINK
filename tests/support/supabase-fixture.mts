@@ -55,6 +55,7 @@ await pg.exec(await readFile("supabase/migrations/20261014000001_provider_reques
 await pg.exec(await readFile("supabase/migrations/20261015000000_customer_account_bookings.sql","utf8"));
 await pg.exec(await readFile("supabase/migrations/20261015000001_notifications_inbox_delivery.sql","utf8"));
 await pg.exec(await readFile("supabase/migrations/20261015000002_trust_profile_reviews_integrity.sql","utf8"));
+await pg.exec(await readFile("supabase/migrations/20261016000000_admin_moderation_operations.sql","utf8"));
 const discoveryProviderId="77777777-7777-4777-8777-777777777777";
 await pg.query("SELECT public.tl_enable_provider($1,$2::jsonb)",[discoveryProviderId,JSON.stringify({businessName:"Discovery Studio",headline:"Websites for growing Nigerian businesses",bio:"A Lagos-based digital studio.",serviceArea:"Ikeja, Lagos"})]);
 await pg.query("UPDATE public.profiles SET username='discovery-studio' WHERE user_id=$1",[discoveryProviderId]);

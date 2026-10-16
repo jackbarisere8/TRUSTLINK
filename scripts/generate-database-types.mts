@@ -31,6 +31,7 @@ const migrations = [
   "supabase/migrations/20261015000000_customer_account_bookings.sql",
   "supabase/migrations/20261015000001_notifications_inbox_delivery.sql",
   "supabase/migrations/20261015000002_trust_profile_reviews_integrity.sql",
+  "supabase/migrations/20261016000000_admin_moderation_operations.sql",
 ];
 
 type Column = {

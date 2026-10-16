@@ -7,6 +7,8 @@ import { ProviderFilters } from "@/components/providers/provider-filters";
 import { ProviderResults } from "@/components/providers/provider-results";
 import { getProviderSearchCatalog, getProviderSearchRepository } from "@/lib/db/provider-search";
 import { parseProviderSearchParams, type ProviderSearchFilters, type SearchParamInput } from "@/lib/domain/provider-search";
+import { consumeRateLimit, rateLimitPolicies } from "@/lib/security/rate-limit";
+import { currentClientAddress } from "@/lib/security/request";
 
 export const metadata:Metadata={title:"Find a provider | TrustLink",description:"Search active TrustLink providers by service, broad area, remote delivery, availability, and distance."};
 
@@ -26,9 +28,13 @@ function rankingCopy(filters:ProviderSearchFilters){
 }
 
 export default async function ProvidersPage({searchParams}:{searchParams:Promise<SearchParamInput>}){
-  const [raw,catalog]=await Promise.all([searchParams,getProviderSearchCatalog()]);
+  const [raw,catalog,address]=await Promise.all([searchParams,getProviderSearchCatalog(),currentClientAddress()]);
   const {filters,issues}=parseProviderSearchParams(raw,catalog);
-  const data=filters.nearby?undefined:await getProviderSearchRepository().search(filters);
+  const searchLimit = consumeRateLimit("provider.search.address", address, rateLimitPolicies.searchAddress);
+  if (!searchLimit.allowed) {
+    issues.push("Search rate limit exceeded. Please wait a moment before searching again.");
+  }
+  const data=filters.nearby||!searchLimit.allowed?undefined:await getProviderSearchRepository().search(filters);
   return <><Navbar/><main id="main-content" className="min-h-[70vh] bg-surface-50 pb-20">
     <header className="border-b border-surface-200 bg-white"><div className="shell py-10 sm:py-14"><p className="eyebrow">TrustLink marketplace</p><h1 className="interface-heading mt-3 text-[2.5rem] sm:text-[3.5rem]">Find a provider for the work.</h1><p className="mt-4 max-w-2xl text-base leading-7 text-surface-600">Search published services, compare broad coverage and verified TrustLink activity, then view the provider’s public record.</p></div></header>
     <div className="shell pt-7">

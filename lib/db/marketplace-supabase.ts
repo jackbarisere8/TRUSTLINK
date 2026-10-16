@@ -8,6 +8,7 @@ import type {
   BookingCommandResult, BookingConfirmation, BookingEventRecord, BookingMutationRequest, BookingRecord,
   CustomerBookingDetail, CustomerBookingItem, CustomerTransactionItem,
   MarketplaceActor, MarketplaceRepository, ProviderConversionContext, ProviderRequestDetail, ProviderRequestItem,
+  SystemHealthStats, AdminSearchResult,
 } from "../domain/bookings";
 import type { DeliveryObservabilityStats, EmailDeliveryRecord, InAppNotificationItem, ListNotificationsResult, NotificationPreferences } from "../domain/notifications/types";
 
@@ -468,6 +469,130 @@ export class SupabaseMarketplaceRepository implements MarketplaceRepository {
       reportId: String(v.reportId),
       status: String(v.status),
     };
+  }
+
+  async moderateProvider(adminId: string, providerId: string, action: "SUSPEND" | "REINSTATE" | "REJECT", reason: string): Promise<{ providerId: string; moderationStatus: string; action: string; reason: string }> {
+    const raw = await rpc<Record<string, unknown>>("tl_admin_moderate_provider", {
+      p_admin_id: adminId,
+      p_provider_id: providerId,
+      p_action: action,
+      p_reason: reason,
+    });
+    const v = camel<{ providerId: string; moderationStatus: string; action: string; reason: string }>(raw);
+    return {
+      providerId: String(v.providerId),
+      moderationStatus: String(v.moderationStatus),
+      action: String(v.action),
+      reason: String(v.reason),
+    };
+  }
+
+  async moderateService(adminId: string, serviceId: string, action: "REMOVE" | "FLAG" | "APPROVE", reason: string): Promise<{ serviceId: string; status: string; action: string; reason: string }> {
+    const raw = await rpc<Record<string, unknown>>("tl_admin_moderate_service", {
+      p_admin_id: adminId,
+      p_service_id: serviceId,
+      p_action: action,
+      p_reason: reason,
+    });
+    const v = camel<{ serviceId: string; status: string; action: string; reason: string }>(raw);
+    return {
+      serviceId: String(v.serviceId),
+      status: String(v.status),
+      action: String(v.action),
+      reason: String(v.reason),
+    };
+  }
+
+  async triageReport(adminId: string, reportId: string, status: "INVESTIGATING" | "ACTIONED" | "DISMISSED", actionTaken: string, notes?: string): Promise<{ reportId: string; status: string; actionTaken: string; resolvedBy: string }> {
+    const raw = await rpc<Record<string, unknown>>("tl_admin_triage_report", {
+      p_admin_id: adminId,
+      p_report_id: reportId,
+      p_status: status,
+      p_action_taken: actionTaken,
+      p_notes: notes ?? null,
+    });
+    const v = camel<{ reportId: string; status: string; actionTaken: string; resolvedBy: string }>(raw);
+    return {
+      reportId: String(v.reportId),
+      status: String(v.status),
+      actionTaken: String(v.actionTaken),
+      resolvedBy: String(v.resolvedBy),
+    };
+  }
+
+  async expireStaleBookings(expiryIntervalHours?: number): Promise<{ expiredRequestsCount: number; releasedHoldsCount: number; timestamp: string }> {
+    const raw = await rpc<Record<string, unknown>>("tl_expire_stale_bookings", {
+      ...(expiryIntervalHours ? { p_expiry_interval: `${expiryIntervalHours} hours` } : {}),
+    });
+    const v = camel<{ expiredRequestsCount: number; releasedHoldsCount: number; timestamp: string }>(raw);
+    return {
+      expiredRequestsCount: Number(v.expiredRequestsCount ?? 0),
+      releasedHoldsCount: Number(v.releasedHoldsCount ?? 0),
+      timestamp: String(v.timestamp ?? new Date().toISOString()),
+    };
+  }
+
+  async cleanupOrphanEvidence(adminId?: string, dryRun?: boolean): Promise<{ cleanedCount: number; dryRun: boolean; details: string[] }> {
+    const raw = await rpc<Record<string, unknown>>("tl_cleanup_orphan_evidence", {
+      p_admin_id: adminId ?? null,
+      p_dry_run: dryRun ?? false,
+    });
+    const v = camel<{ cleanedCount: number; dryRun: boolean; details: string[] }>(raw);
+    return {
+      cleanedCount: Number(v.cleanedCount ?? 0),
+      dryRun: Boolean(v.dryRun),
+      details: Array.isArray(v.details) ? v.details : [],
+    };
+  }
+
+  async getSystemHealth(): Promise<SystemHealthStats> {
+    const raw = await rpc<Record<string, unknown>>("tl_get_system_health", {});
+    const v = camel<SystemHealthStats>(raw);
+    return {
+      overallStatus: v.overallStatus,
+      databaseStatus: String(v.databaseStatus ?? "HEALTHY"),
+      emailQueue: {
+        pending: Number(v.emailQueue?.pending ?? 0),
+        failed: Number(v.emailQueue?.failed ?? 0),
+        sent: Number(v.emailQueue?.sent ?? 0),
+      },
+      operations: {
+        openDisputes: Number(v.operations?.openDisputes ?? 0),
+        pendingReports: Number(v.operations?.pendingReports ?? 0),
+        pendingBookings: Number(v.operations?.pendingBookings ?? 0),
+        activeSlotHolds: Number(v.operations?.activeSlotHolds ?? 0),
+        suspendedProviders: Number(v.operations?.suspendedProviders ?? 0),
+        recentAuditLogs: Number(v.operations?.recentAuditLogs ?? 0),
+      },
+      timestamp: String(v.timestamp ?? new Date().toISOString()),
+    };
+  }
+
+  async searchAdminRecords<T = Record<string, unknown>>(entityType: "PROVIDERS" | "CUSTOMERS" | "BOOKINGS" | "REPORTS" | "AUDIT_LOGS", query?: string, status?: string, page = 1, limit = 20): Promise<AdminSearchResult<T>> {
+    const raw = await rpc<Record<string, unknown>>("tl_admin_search_records", {
+      p_entity_type: entityType,
+      p_query: query ?? null,
+      p_status: status ?? null,
+      p_page: page,
+      p_limit: limit,
+    });
+    const v = camel<AdminSearchResult<T>>(raw);
+    return {
+      items: (Array.isArray(v.items) ? v.items : []) as T[],
+      total: Number(v.total ?? 0),
+      page: Number(v.page ?? page),
+      limit: Number(v.limit ?? limit),
+      totalPages: Number(v.totalPages ?? 0),
+    };
+  }
+
+  async retryFailedEmail(deliveryId: string): Promise<boolean> {
+    const client = getSupabaseClient();
+    const { error } = await client
+      .from("email_deliveries")
+      .update({ status: "PENDING", attempt_count: 0, updated_at: new Date().toISOString() })
+      .eq("id", deliveryId);
+    return !error;
   }
 }
 

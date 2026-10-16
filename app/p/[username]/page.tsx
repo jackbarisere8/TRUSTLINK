@@ -41,7 +41,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
   const example = username === "amaka";
   const data = example ? null : await getProviderReputation(username);
   if (!example && !data) notFound();
-  if (!example && (!data!.providerProfile || !["NOT_LISTED", "PUBLISHED"].includes(data!.providerProfile.marketplaceStatus))) notFound();
+  if (!example && (!data!.providerProfile || !["NOT_LISTED", "PUBLISHED"].includes(data!.providerProfile.marketplaceStatus) || data!.providerProfile.moderationStatus === "SUSPENDED" || data!.providerProfile.moderationStatus === "REJECTED")) notFound();
   const marketplaceVisible = !example && data!.providerProfile?.marketplaceStatus === "PUBLISHED" && data!.providerProfile?.moderationStatus === "APPROVED";
   const [marketplace, currentUser] = await Promise.all([
     marketplaceVisible ? getPublicProviderMarketplace(username) : Promise.resolve({ services: [], states: [] }),

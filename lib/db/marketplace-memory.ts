@@ -9,10 +9,11 @@ import type {
   BookingSlotHoldRecord, CustomerBookingDetail, CustomerBookingItem, CustomerTransactionItem,
   MarketplaceActor, MarketplaceRepository, ProviderConversionContext,
   ProviderRequestDetail, ProviderRequestItem,
+  AdminAuditLogRecord, AdminSearchResult, SystemHealthStats,
 } from "../domain/bookings";
 import type { DeliveryObservabilityStats, EmailDeliveryRecord, InAppNotificationItem, ListNotificationsResult, NotificationPreferences } from "../domain/notifications/types";
 
-type ProviderSeed = ProviderConversionContext & { id: string; name?: string; username?: string; capacity?: number };
+type ProviderSeed = ProviderConversionContext & { id: string; name?: string; username?: string; capacity?: number; moderationStatus?: string; published?: boolean; headline?: string; };
 type ServiceSeed = { id: string; providerId: string; title: string; serviceName?: string; categoryName: string; published?: boolean };
 type CustomerSeed = { id: string; name?: string; username?: string };
 export type MemoryMarketplaceSeed = { providers?: ProviderSeed[]; services?: ServiceSeed[]; customers?: CustomerSeed[] };
@@ -31,6 +32,8 @@ export class MemoryMarketplaceRepository implements MarketplaceRepository {
   private notificationPreferences = new Map<string, NotificationPreferences>();
   private emailDeliveries = new Map<string, EmailDeliveryRecord>();
   private reports = new Map<string, MarketplaceReportRecord>();
+  private auditLogs: AdminAuditLogRecord[] = [];
+  private evidenceCleanups: Array<{ id: string; cleanedBy?: string; fileCount: number; details: string[]; createdAt: string }> = [];
   private failConversion = false;
 
   constructor(seed: MemoryMarketplaceSeed = {}) {
@@ -763,8 +766,308 @@ export class MemoryMarketplaceRepository implements MarketplaceRepository {
     };
   }
 
+  async moderateProvider(adminId: string, providerId: string, action: "SUSPEND" | "REINSTATE" | "REJECT", reason: string) {
+    const provider = this.providers.get(providerId);
+    if (!provider) throw new DomainError("Provider not found.");
+    const prevStatus = provider.moderationStatus ?? "DRAFT";
+    let newStatus: string;
+    if (action === "SUSPEND") newStatus = "SUSPENDED";
+    else if (action === "REINSTATE") newStatus = "APPROVED";
+    else if (action === "REJECT") newStatus = "REJECTED";
+    else throw new DomainError("Invalid provider moderation action.");
+
+    provider.moderationStatus = newStatus as "APPROVED" | "SUSPENDED" | "REJECTED";
+    if (newStatus === "SUSPENDED" || newStatus === "REJECTED") {
+      provider.published = false;
+    }
+    const now = new Date().toISOString();
+    this.auditLogs.unshift({
+      id: randomUUID(),
+      adminUserId: adminId,
+      action: `MODERATE_PROVIDER_${action}`,
+      targetType: "PROVIDER",
+      targetId: providerId,
+      reason,
+      metadata: { previousStatus: prevStatus, newStatus },
+      createdAt: now,
+    });
+    return {
+      providerId,
+      moderationStatus: newStatus,
+      action,
+      reason,
+    };
+  }
+
+  async moderateService(adminId: string, serviceId: string, action: "REMOVE" | "FLAG" | "APPROVE", reason: string) {
+    const service = this.services.get(serviceId);
+    if (!service) throw new DomainError("Provider service not found.");
+    const prevStatus = service.published ? "PUBLISHED" : "ARCHIVED";
+    let newStatus: string;
+    if (action === "REMOVE" || action === "FLAG") {
+      service.published = false;
+      newStatus = "ARCHIVED";
+    } else if (action === "APPROVE") {
+      service.published = true;
+      newStatus = "PUBLISHED";
+    } else throw new DomainError("Invalid service moderation action.");
+
+    const now = new Date().toISOString();
+    this.auditLogs.unshift({
+      id: randomUUID(),
+      adminUserId: adminId,
+      action: `MODERATE_SERVICE_${action}`,
+      targetType: "SERVICE",
+      targetId: serviceId,
+      reason,
+      metadata: { previousStatus: prevStatus, newStatus },
+      createdAt: now,
+    });
+    return {
+      serviceId,
+      status: newStatus,
+      action,
+      reason,
+    };
+  }
+
+  async triageReport(adminId: string, reportId: string, status: "INVESTIGATING" | "ACTIONED" | "DISMISSED", actionTaken: string, notes?: string) {
+    const report = this.reports.get(reportId);
+    if (!report) throw new DomainError("Report not found.");
+    report.status = status;
+    const now = new Date().toISOString();
+    report.updatedAt = now;
+    this.auditLogs.unshift({
+      id: randomUUID(),
+      adminUserId: adminId,
+      action: `TRIAGE_REPORT_${status}`,
+      targetType: "REPORT",
+      targetId: reportId,
+      reason: notes || actionTaken,
+      metadata: { targetType: report.targetType, targetId: report.targetId, status, actionTaken },
+      createdAt: now,
+    });
+    return {
+      reportId,
+      status,
+      actionTaken,
+      resolvedBy: adminId,
+    };
+  }
+
+  async expireStaleBookings(expiryIntervalHours = 72) {
+    const nowMs = Date.now();
+    const thresholdMs = nowMs - expiryIntervalHours * 60 * 60 * 1000;
+    let expiredRequestsCount = 0;
+    let releasedHoldsCount = 0;
+    const nowIso = new Date().toISOString();
+
+    for (const [id, booking] of this.bookings.entries()) {
+      if (booking.status === "REQUESTED" && Date.parse(booking.createdAt) < thresholdMs) {
+        booking.status = "EXPIRED";
+        booking.version += 1;
+        booking.updatedAt = nowIso;
+        this.append(id, "SYSTEM", "SYSTEM", "REQUEST_EXPIRED", nowIso, undefined, undefined, { reason: "Automatic expiration" });
+        expiredRequestsCount += 1;
+      } else if (booking.status === "TERMS_SENT") {
+        const hold = this.holds.get(id);
+        if (hold && hold.status === "ACTIVE" && hold.expiresAt && Date.parse(hold.expiresAt) < nowMs) {
+          hold.status = "RELEASED";
+          hold.releasedAt = nowIso;
+          booking.status = "EXPIRED";
+          booking.version += 1;
+          booking.updatedAt = nowIso;
+          this.append(id, "SYSTEM", "SYSTEM", "REQUEST_EXPIRED", nowIso, undefined, undefined, { reason: "Slot hold expired" });
+          releasedHoldsCount += 1;
+          expiredRequestsCount += 1;
+        }
+      }
+    }
+    return {
+      expiredRequestsCount,
+      releasedHoldsCount,
+      timestamp: nowIso,
+    };
+  }
+
+  async cleanupOrphanEvidence(adminId?: string, dryRun = false) {
+    return {
+      cleanedCount: 0,
+      dryRun,
+      details: [],
+    };
+  }
+
+  async getSystemHealth(): Promise<SystemHealthStats> {
+    const deliveries = [...this.emailDeliveries.values()];
+    const failedEmails = deliveries.filter(d => d.status === "FAILED").length;
+    const pendingEmails = deliveries.filter(d => d.status === "PENDING").length;
+    const sentEmails = deliveries.filter(d => d.status === "SENT").length;
+    const openDisputes = [...this.transactions.values()].filter(t => t.disputes.some(d => d.disputeStatus !== "RESOLVED")).length;
+    const pendingReports = [...this.reports.values()].filter(r => r.status === "PENDING").length;
+    const pendingBookings = [...this.bookings.values()].filter(b => b.status === "REQUESTED" || b.status === "TERMS_SENT").length;
+    const activeSlotHolds = [...this.holds.values()].filter(h => h.status === "ACTIVE" && h.expiresAt && Date.parse(h.expiresAt) > Date.now()).length;
+    const suspendedProviders = [...this.providers.values()].filter(p => p.moderationStatus === "SUSPENDED").length;
+
+    let overallStatus: "HEALTHY" | "WARNING" | "DEGRADED" = "HEALTHY";
+    if (failedEmails > 10 || openDisputes > 10) overallStatus = "DEGRADED";
+    else if (pendingEmails > 20 || pendingReports > 5) overallStatus = "WARNING";
+
+    return {
+      overallStatus,
+      databaseStatus: "HEALTHY",
+      emailQueue: {
+        pending: pendingEmails,
+        failed: failedEmails,
+        sent: sentEmails,
+      },
+      operations: {
+        openDisputes,
+        pendingReports,
+        pendingBookings,
+        activeSlotHolds,
+        suspendedProviders,
+        recentAuditLogs: this.auditLogs.length,
+      },
+      timestamp: new Date().toISOString(),
+    };
+  }
+
+  async searchAdminRecords<T = Record<string, unknown>>(entityType: "PROVIDERS" | "CUSTOMERS" | "BOOKINGS" | "REPORTS" | "AUDIT_LOGS", query = "", status?: string, page = 1, limit = 20): Promise<AdminSearchResult<T>> {
+    const q = query.trim().toLowerCase();
+    let allItems: unknown[] = [];
+
+    if (entityType === "PROVIDERS") {
+      allItems = [...this.providers.values()]
+        .filter(p => !q || (p.name?.toLowerCase().includes(q) || p.username?.toLowerCase().includes(q)))
+        .filter(p => !status || p.moderationStatus === status)
+        .map(p => ({
+          userId: p.id,
+          displayName: p.name || p.id,
+          username: p.username || p.id,
+          moderationStatus: p.moderationStatus || "APPROVED",
+          marketplaceStatus: p.published ? "PUBLISHED" : "DRAFT",
+          headline: p.headline || "",
+        }));
+    } else if (entityType === "CUSTOMERS") {
+      allItems = [...this.customers.values()]
+        .filter(c => !q || (c.name?.toLowerCase().includes(q) || c.username?.toLowerCase().includes(q)))
+        .map(c => ({
+          userId: c.id,
+          displayName: c.name || c.id,
+          username: c.username || c.id,
+          bookingCount: [...this.bookings.values()].filter(b => b.customerId === c.id).length,
+        }));
+    } else if (entityType === "BOOKINGS") {
+      allItems = [...this.bookings.values()]
+        .filter(b => !q || (b.publicId.toLowerCase().includes(q) || b.id.toLowerCase().includes(q)))
+        .filter(b => !status || b.status === status)
+        .sort((a,b) => b.createdAt.localeCompare(a.createdAt))
+        .map(b => ({
+          id: b.id,
+          publicId: b.publicId,
+          customerId: b.customerId,
+          providerId: b.providerId,
+          status: b.status,
+          requestedStart: b.requestedStart,
+          durationMinutes: b.durationMinutes,
+          createdAt: b.createdAt,
+        }));
+    } else if (entityType === "REPORTS") {
+      allItems = [...this.reports.values()]
+        .filter(r => !q || (r.targetId.toLowerCase().includes(q) || r.reason.toLowerCase().includes(q)))
+        .filter(r => !status || r.status === status)
+        .sort((a,b) => b.createdAt.localeCompare(a.createdAt));
+    } else if (entityType === "AUDIT_LOGS") {
+      allItems = this.auditLogs
+        .filter(a => !q || (a.action.toLowerCase().includes(q) || a.targetId.toLowerCase().includes(q)))
+        .filter(a => !status || a.targetType === status);
+    }
+
+    const total = allItems.length;
+    const offset = (Math.max(1, page) - 1) * limit;
+    const items = allItems.slice(offset, offset + limit) as T[];
+    return {
+      items,
+      total,
+      page,
+      limit,
+      totalPages: Math.ceil(total / limit) || 1,
+    };
+  }
+
+  async retryFailedEmail(deliveryId: string): Promise<boolean> {
+    const delivery = this.emailDeliveries.get(deliveryId);
+    if (!delivery) return false;
+    delivery.status = "PENDING";
+    delivery.attemptCount = 0;
+    delivery.updatedAt = new Date().toISOString();
+    return true;
+  }
+
   seedCompletedTransaction(aggregate: JobAggregate) {
     this.transactions.set(aggregate.job.id, clone(aggregate));
+  }
+
+  seedProvider(id: string, name: string, username: string, published = true, moderationStatus: "APPROVED" | "SUSPENDED" | "REJECTED" = "APPROVED") {
+    this.providers.set(id, {
+      id,
+      name,
+      username,
+      published,
+      moderationStatus,
+      serviceTitle: "General Service",
+      categoryName: "General",
+      priorTransactionCount: 0,
+      providerLocation: "Lagos, Nigeria",
+    });
+  }
+
+  seedService(id: string, providerId: string, title: string, published = true) {
+    this.services.set(id, {
+      id,
+      providerId,
+      title,
+      categoryName: "General",
+      published,
+    });
+  }
+
+  seedBooking(booking: Partial<BookingRecord> & { id: string; customerId: string; providerId: string; status: BookingRecord["status"] }) {
+    const full: BookingRecord = {
+      id: booking.id,
+      publicId: booking.publicId ?? booking.id.slice(0, 8),
+      customerId: booking.customerId,
+      providerId: booking.providerId,
+      providerServiceId: booking.providerServiceId ?? "srv-default",
+      requestText: booking.requestText ?? "Booking request details",
+      requestedStart: booking.requestedStart ?? new Date().toISOString(),
+      requestedEnd: booking.requestedEnd ?? new Date().toISOString(),
+      timezone: "Africa/Lagos",
+      durationMinutes: booking.durationMinutes ?? 60,
+      locationMode: booking.locationMode ?? "CUSTOMER_LOCATION",
+      currency: "NGN",
+      status: booking.status,
+      version: booking.version ?? 0,
+      createdAt: booking.createdAt ?? new Date().toISOString(),
+      updatedAt: booking.updatedAt ?? new Date().toISOString(),
+      expiresAt: booking.expiresAt ?? new Date().toISOString(),
+    };
+    this.bookings.set(booking.id, full);
+  }
+
+  seedSlotHold(hold: { bookingId: string; status: "ACTIVE" | "CONFIRMED" | "RELEASED" | "EXPIRED"; expiresAt: string }) {
+    this.holds.set(hold.bookingId, {
+      id: randomUUID(),
+      bookingId: hold.bookingId,
+      providerId: "prov-default",
+      startsAt: new Date().toISOString(),
+      endsAt: new Date().toISOString(),
+      status: hold.status,
+      expiresAt: hold.expiresAt,
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+    });
   }
 
   eventsFor(bookingId: string) { return clone(this.events.get(bookingId) ?? []); }

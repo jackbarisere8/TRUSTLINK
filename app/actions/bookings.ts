@@ -21,8 +21,8 @@ export async function requestBookingAction(_state: BookingRequestActionState, fo
 
   const bookingId = text(form, "bookingId");
   const limit = await consumeRateLimits([
-    { scope: "booking.request.address", identifier: await currentClientAddress(), policy: rateLimitPolicies.transactionAddress },
-    { scope: "booking.request.customer", identifier: user.userId, policy: rateLimitPolicies.transactionRecord },
+    { scope: "booking.request.address", identifier: await currentClientAddress(), policy: rateLimitPolicies.bookingCreationAddress },
+    { scope: "booking.request.customer", identifier: user.userId, policy: rateLimitPolicies.bookingCreationAccount },
   ]);
   if (!limit.allowed) return { error: "Too many booking attempts. Wait a few minutes and try again." };
 
@@ -66,7 +66,7 @@ export async function declineBookingAction(
 
   const limit = await consumeRateLimits([
     { scope: "booking.decline.address", identifier: await currentClientAddress(), policy: rateLimitPolicies.transactionAddress },
-    { scope: "booking.decline.provider", identifier: user.userId, policy: rateLimitPolicies.transactionRecord },
+    { scope: "booking.decline.provider", identifier: user.userId, policy: rateLimitPolicies.bookingMutationRecord },
   ]);
   if (!limit.allowed) return { success: false as const, error: "Too many attempts. Wait a few minutes and try again." };
 
@@ -99,7 +99,7 @@ export async function cancelBookingAction(
 
   const limit = await consumeRateLimits([
     { scope: "booking.cancel.address", identifier: await currentClientAddress(), policy: rateLimitPolicies.transactionAddress },
-    { scope: "booking.cancel.customer", identifier: user.userId, policy: rateLimitPolicies.transactionRecord },
+    { scope: "booking.cancel.customer", identifier: user.userId, policy: rateLimitPolicies.bookingMutationRecord },
   ]);
   if (!limit.allowed) return { success: false as const, error: "Too many attempts. Wait a few minutes and try again." };
 
@@ -142,7 +142,7 @@ export async function sendBookingTermsAction(
 
   const limit = await consumeRateLimits([
     { scope: "booking.terms.address", identifier: await currentClientAddress(), policy: rateLimitPolicies.transactionAddress },
-    { scope: "booking.terms.provider", identifier: user.userId, policy: rateLimitPolicies.transactionRecord },
+    { scope: "booking.terms.provider", identifier: user.userId, policy: rateLimitPolicies.bookingMutationRecord },
   ]);
   if (!limit.allowed) return { success: false as const, error: "Too many attempts. Wait a few minutes and try again." };
 

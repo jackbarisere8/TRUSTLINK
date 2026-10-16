@@ -99,6 +99,10 @@ export const rateLimitPolicies = {
   evidenceAddress: { limit: 30, windowMs: 15 * 60_000 },
   evidenceRecord: { limit: 15, windowMs: 15 * 60_000 },
   marketplaceReport: { limit: 10, windowMs: 15 * 60_000 },
+  searchAddress: { limit: 60, windowMs: 60_000 },
+  bookingCreationAddress: { limit: 15, windowMs: 15 * 60_000 },
+  bookingCreationAccount: { limit: 5, windowMs: 15 * 60_000 },
+  bookingMutationRecord: { limit: 20, windowMs: 15 * 60_000 },
 } satisfies Record<string, RateLimitPolicy>;
 
 export function consumeRateLimit(scope: string, identifier: string, policy: RateLimitPolicy) {
@@ -122,3 +126,25 @@ export function consumeRateLimits(
 
   return { allowed: true, limit, remaining, retryAfterSeconds: 0 };
 }
+
+export function checkSearchRateLimit(ip: string): boolean {
+  return consumeRateLimit("search:address", ip, rateLimitPolicies.searchAddress).allowed;
+}
+
+export function checkBookingCreationRateLimit(ip: string, accountId: string): void {
+  const decision = consumeRateLimits([
+    { scope: "booking-creation:address", identifier: ip, policy: rateLimitPolicies.bookingCreationAddress },
+    { scope: "booking-creation:account", identifier: accountId, policy: rateLimitPolicies.bookingCreationAccount },
+  ]);
+  if (!decision.allowed) {
+    throw new Error("Too many booking requests from this account or network. Please try again later.");
+  }
+}
+
+export function checkBookingMutationRateLimit(bookingId: string): void {
+  const decision = consumeRateLimit("booking-mutation:record", bookingId, rateLimitPolicies.bookingMutationRecord);
+  if (!decision.allowed) {
+    throw new Error("Too many updates to this booking. Please wait a few moments before trying again.");
+  }
+}
+

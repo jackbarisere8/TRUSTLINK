@@ -6,6 +6,47 @@ export type Json = string | number | boolean | null | { [key: string]: Json | un
 export type Database = {
   public: {
     Tables: {
+      admin_audit_logs: {
+        Row: {
+          id: string;
+          admin_user_id: string;
+          action: string;
+          target_type: string;
+          target_id: string;
+          reason: string;
+          metadata: Json;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          admin_user_id: string;
+          action: string;
+          target_type: string;
+          target_id: string;
+          reason: string;
+          metadata?: Json;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          admin_user_id?: string;
+          action?: string;
+          target_type?: string;
+          target_id?: string;
+          reason?: string;
+          metadata?: Json;
+          created_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "admin_audit_logs_admin_user_id_fkey";
+            columns: ["admin_user_id"];
+            isOneToOne: false;
+            referencedRelation: "users";
+            referencedColumns: ["id"];
+          }
+        ];
+      };
       booking_events: {
         Row: {
           id: string;
@@ -394,6 +435,38 @@ export type Database = {
           {
             foreignKeyName: "email_deliveries_recipient_user_id_fkey";
             columns: ["recipient_user_id"];
+            isOneToOne: false;
+            referencedRelation: "users";
+            referencedColumns: ["id"];
+          }
+        ];
+      };
+      evidence_cleanups: {
+        Row: {
+          id: string;
+          cleaned_by: string | null;
+          file_count: number;
+          details: Json;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          cleaned_by?: string | null;
+          file_count?: number;
+          details?: Json;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          cleaned_by?: string | null;
+          file_count?: number;
+          details?: Json;
+          created_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "evidence_cleanups_cleaned_by_fkey";
+            columns: ["cleaned_by"];
             isOneToOne: false;
             referencedRelation: "users";
             referencedColumns: ["id"];
@@ -1724,6 +1797,44 @@ export type Database = {
         };
         Returns: Json;
       };
+      tl_admin_moderate_provider: {
+        Args: {
+          p_admin_id: string | null;
+          p_provider_id: string | null;
+          p_action: string | null;
+          p_reason: string | null;
+        };
+        Returns: Json;
+      };
+      tl_admin_moderate_service: {
+        Args: {
+          p_admin_id: string | null;
+          p_service_id: string | null;
+          p_action: string | null;
+          p_reason: string | null;
+        };
+        Returns: Json;
+      };
+      tl_admin_search_records: {
+        Args: {
+          p_entity_type: string | null;
+          p_query: string | null;
+          p_status: string | null;
+          p_page: number | null;
+          p_limit: number | null;
+        };
+        Returns: Json;
+      };
+      tl_admin_triage_report: {
+        Args: {
+          p_admin_id: string | null;
+          p_report_id: string | null;
+          p_status: string | null;
+          p_action_taken: string | null;
+          p_notes: string | null;
+        };
+        Returns: Json;
+      };
       tl_archive_provider_service: {
         Args: {
           p_provider_id: string | null;
@@ -1740,6 +1851,13 @@ export type Database = {
       tl_claim_pending_email_deliveries: {
         Args: {
           p_batch_size: number | null;
+        };
+        Returns: Json;
+      };
+      tl_cleanup_orphan_evidence: {
+        Args: {
+          p_admin_id: string | null;
+          p_dry_run: boolean | null;
         };
         Returns: Json;
       };
@@ -1799,6 +1917,12 @@ export type Database = {
         };
         Returns: number;
       };
+      tl_expire_stale_bookings: {
+        Args: {
+          p_expiry_interval: unknown | null;
+        };
+        Returns: Json;
+      };
       tl_get_delivery_observability: {
         Args: Record<string, never>;
         Returns: Json;
@@ -1813,6 +1937,10 @@ export type Database = {
         Args: {
           p_provider_id: string | null;
         };
+        Returns: Json;
+      };
+      tl_get_system_health: {
+        Args: Record<string, never>;
         Returns: Json;
       };
       tl_get_unread_notification_count: {

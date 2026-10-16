@@ -190,6 +190,94 @@ export interface MarketplaceRepository {
   getProviderTrustMetrics(providerId: string): Promise<ProviderTrustMetrics>;
   respondToReview(providerId: string, reviewId: string, response: string): Promise<{ reviewId: string; providerResponse: string; providerRespondedAt: string }>;
   reportContent(reporterUserId: string | null, targetType: "PROVIDER_PROFILE" | "REVIEW" | "SERVICE", targetId: string, reason: "INAPPROPRIATE_CONTENT" | "SPAM" | "FRAUD_OR_SCAM" | "HARASSMENT" | "OTHER", details?: string): Promise<{ reportId: string; status: string }>;
+
+  // Phase 12: Admin, Moderation, Operations & System Health
+  moderateProvider(adminId: string, providerId: string, action: "SUSPEND" | "REINSTATE" | "REJECT", reason: string): Promise<{ providerId: string; moderationStatus: string; action: string; reason: string }>;
+  moderateService(adminId: string, serviceId: string, action: "REMOVE" | "FLAG" | "APPROVE", reason: string): Promise<{ serviceId: string; status: string; action: string; reason: string }>;
+  triageReport(adminId: string, reportId: string, status: "INVESTIGATING" | "ACTIONED" | "DISMISSED", actionTaken: string, notes?: string): Promise<{ reportId: string; status: string; actionTaken: string; resolvedBy: string }>;
+  expireStaleBookings(expiryIntervalHours?: number): Promise<{ expiredRequestsCount: number; releasedHoldsCount: number; timestamp: string }>;
+  cleanupOrphanEvidence(adminId?: string, dryRun?: boolean): Promise<{ cleanedCount: number; dryRun: boolean; details: string[] }>;
+  getSystemHealth(): Promise<SystemHealthStats>;
+  searchAdminRecords<T = Record<string, unknown>>(entityType: "PROVIDERS" | "CUSTOMERS" | "BOOKINGS" | "REPORTS" | "AUDIT_LOGS", query?: string, status?: string, page?: number, limit?: number): Promise<AdminSearchResult<T>>;
+  retryFailedEmail(deliveryId: string): Promise<boolean>;
 }
+
+export interface SystemHealthStats {
+  overallStatus: "HEALTHY" | "WARNING" | "DEGRADED";
+  databaseStatus: string;
+  emailQueue: {
+    pending: number;
+    failed: number;
+    sent: number;
+  };
+  operations: {
+    openDisputes: number;
+    pendingReports: number;
+    pendingBookings: number;
+    activeSlotHolds: number;
+    suspendedProviders: number;
+    recentAuditLogs: number;
+  };
+  timestamp: string;
+}
+
+export interface AdminAuditLogRecord {
+  id: string;
+  adminUserId: string;
+  action: string;
+  targetType: string;
+  targetId: string;
+  reason: string;
+  metadata: Record<string, unknown>;
+  createdAt: string;
+}
+
+export interface AdminProviderItem {
+  userId: string;
+  displayName: string;
+  username: string;
+  moderationStatus: string;
+  marketplaceStatus: string;
+  headline: string;
+}
+
+export interface AdminCustomerItem {
+  userId: string;
+  displayName: string;
+  username: string;
+  bookingCount: number;
+}
+
+export interface AdminBookingItem {
+  id: string;
+  publicId: string;
+  customerId: string;
+  providerId: string;
+  status: string;
+  requestedStart: string;
+  durationMinutes: number;
+  createdAt: string;
+}
+
+export interface AdminReportItem {
+  id: string;
+  reporterUserId: string | null;
+  targetType: string;
+  targetId: string;
+  reason: string;
+  details?: string;
+  status: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface AdminSearchResult<T = Record<string, unknown>> {
+  items: T[];
+  total: number;
+  page: number;
+  limit: number;
+  totalPages: number;
+}
+
 
 
