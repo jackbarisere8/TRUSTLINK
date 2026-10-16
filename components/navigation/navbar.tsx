@@ -20,7 +20,18 @@ interface NavbarProps {
 
 export function Navbar({ variant = "light", className }: NavbarProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const toggleRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      setScrolled(window.scrollY > 15);
+    };
+    handleScroll();
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
+
   useEffect(() => {
     if (!mobileMenuOpen) return;
     const close = (event: KeyboardEvent) => { if (event.key === "Escape") { setMobileMenuOpen(false); toggleRef.current?.focus(); } };
@@ -33,10 +44,10 @@ export function Navbar({ variant = "light", className }: NavbarProps) {
   return (
     <header
       className={cn(
-        "sticky top-0 z-50 w-full",
-        isLight && "bg-white border-b border-[#dbe2e3]",
-        isDark  && "bg-navy-900/95 border-b border-navy-800",
-        variant === "transparent" && "bg-transparent",
+        "sticky top-0 z-50 w-full transition-all duration-300",
+        isLight && (scrolled ? "bg-white/90 backdrop-blur-md shadow-sm border-b border-[#dbe2e3]/80" : "bg-white border-b border-[#dbe2e3]"),
+        isDark  && (scrolled ? "bg-navy-950/90 backdrop-blur-md shadow-lg border-b border-navy-800/80" : "bg-navy-900/95 border-b border-navy-800"),
+        variant === "transparent" && (scrolled ? "bg-white/85 backdrop-blur-md shadow-sm border-b border-surface-200/60" : "bg-transparent"),
         className
       )}
     >

@@ -155,6 +155,10 @@ const config: Config = {
         "inset":   "inset 0 2px 4px 0 rgba(11, 21, 38, 0.06)",
         "focus":   "0 0 0 3px rgba(13, 148, 136, 0.25)",
         "none":    "none",
+        "antigravity-pill": "0 4px 20px -2px rgba(11, 21, 38, 0.08), 0 0 0 1px rgba(255, 255, 255, 0.15) inset",
+        "glow-emerald": "0 0 35px -5px rgba(16, 185, 129, 0.35)",
+        "glow-teal": "0 0 35px -5px rgba(8, 127, 121, 0.35)",
+        "glass-panel": "0 20px 40px -15px rgba(11, 21, 38, 0.15), 0 0 0 1px rgba(255, 255, 255, 0.6) inset",
       },
 
       keyframes: {
@@ -173,13 +177,23 @@ const config: Config = {
           "0%, 100%": { opacity: "1" },
           "50%":       { opacity: "0.4" },
         },
+        "float-slow": {
+          "0%, 100%": { transform: "translateY(0px) rotate(0deg)" },
+          "50%":       { transform: "translateY(-8px) rotate(0.4deg)" },
+        },
+        "pulse-glow": {
+          "0%, 100%": { opacity: "0.4", transform: "scale(1)" },
+          "50%":       { opacity: "0.85", transform: "scale(1.04)" },
+        },
       },
 
       animation: {
-        "fade-in":   "fade-in 0.3s ease-out both",
-        "slide-up":  "slide-up 0.4s ease-out both",
-        "shimmer":   "shimmer 1.5s infinite",
-        "pulse-dot": "pulse-dot 2s ease-in-out infinite",
+        "fade-in":    "fade-in 0.3s ease-out both",
+        "slide-up":   "slide-up 0.4s ease-out both",
+        "shimmer":    "shimmer 1.5s infinite",
+        "pulse-dot":  "pulse-dot 2s ease-in-out infinite",
+        "float-slow": "float-slow 6s ease-in-out infinite",
+        "pulse-glow": "pulse-glow 5s ease-in-out infinite",
       },
 
       transitionDuration: {

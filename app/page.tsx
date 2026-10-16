@@ -11,6 +11,7 @@ import { getProviderSearchCatalog, getProviderSearchRepository } from "@/lib/db/
 import type { ProviderSearchFilters, ProviderSearchPage } from "@/lib/domain/provider-search";
 
 import { JsonLd } from "@/components/seo/json-ld";
+import { AntigravityCanvas } from "@/components/ui/antigravity-canvas";
 
 export const metadata = {
   title: "TrustLink - Find providers and keep the work on record",
@@ -71,23 +72,69 @@ export default async function Page() {
   ];
 
   return <><Navbar/><JsonLd data={structuredData}/><main id="main-content">
-    <section className="border-b border-[#dbe2e3] bg-[#f4f6f3] py-14 sm:py-20 lg:py-24">
-      <div className="shell grid items-center gap-12 lg:grid-cols-[1.08fr_.92fr] lg:gap-16">
+    <section className="relative overflow-hidden border-b border-[#dbe2e3] bg-gradient-to-b from-[#f8faf9] via-[#f1f6f4] to-[#ecf2f0] py-14 sm:py-20 lg:py-24">
+      {/* ── Antigravity floating particle canvas ── */}
+      <AntigravityCanvas className="opacity-75" />
+
+      {/* ── Ambient Chromatic Glow Orbs ── */}
+      <div className="pointer-events-none absolute -top-32 -left-32 h-[500px] w-[500px] rounded-full bg-teal-500/15 blur-3xl animate-pulse-glow" aria-hidden="true" />
+      <div className="pointer-events-none absolute top-1/3 -right-24 h-[450px] w-[450px] rounded-full bg-blue-500/10 blur-3xl animate-pulse-glow" style={{ animationDelay: "2.5s" }} aria-hidden="true" />
+
+      <div className="shell relative z-10 grid items-center gap-12 lg:grid-cols-[1.08fr_.92fr] lg:gap-16">
         <div className="max-w-2xl">
-          <p className="eyebrow">TrustLink / provider marketplace</p>
-          <h1 className="page-heading my-6 text-[2.8rem] text-balance sm:text-[4rem] lg:text-[4.35rem]">Find the right provider.<br/><span className="text-[#526773]">Keep the work on record.</span></h1>
-          <p className="max-w-xl text-base leading-8 text-surface-700 sm:text-lg">Search active services across Nigeria. Compare broad coverage and real TrustLink activity, then keep the agreement, delivery and outcome in one shared record.</p>
-          <form className="mt-8 rounded border border-surface-200 bg-white p-4 shadow-sm" action="/providers" method="get" aria-label="Find a provider">
+          {/* Antigravity Announcement Pill */}
+          <div className="mb-5 inline-flex items-center gap-2.5 rounded-full border border-teal-500/30 bg-white/80 px-4 py-1.5 text-xs font-semibold text-teal-800 shadow-sm backdrop-blur-md transition-all hover:border-teal-500 hover:bg-white">
+            <span className="relative flex h-2 w-2">
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-teal-400 opacity-75" />
+              <span className="relative inline-flex h-2 w-2 rounded-full bg-teal-600" />
+            </span>
+            <span>Verifiable Transaction & Reputation Ledger</span>
+            <span className="text-teal-600 font-bold">→</span>
+          </div>
+
+          <h1 className="page-heading my-4 text-[2.8rem] text-balance sm:text-[4rem] lg:text-[4.35rem]">
+            Find the right provider.<br/>
+            <span className="text-[#526773]">Keep the work on record.</span>
+          </h1>
+          <p className="max-w-xl text-base leading-8 text-surface-700 sm:text-lg">
+            Search active services across Nigeria. Compare broad coverage and real TrustLink activity, then keep the agreement, delivery and outcome in one shared record.
+          </p>
+
+          <form className="mt-8 rounded-2xl border border-surface-200/90 bg-white/90 p-4 shadow-card-md backdrop-blur-md transition-all hover:shadow-card-lg" action="/providers" method="get" aria-label="Find a provider">
             <div className="grid gap-3 sm:grid-cols-[1.4fr_1fr_auto]">
-              <label><span className="field-label">Service</span><input className="field" name="q" type="search" maxLength={100} placeholder="Website developer, mechanic…"/></label>
-              <label><span className="field-label">Location</span><select className="field" name="state" defaultValue=""><option value="">Anywhere in Nigeria</option>{catalog.states.map(state=><option value={state.code} key={state.code}>{state.name}</option>)}</select></label>
-              <button className="mt-auto h-[46px] rounded bg-navy-900 px-5 text-sm font-semibold text-white hover:bg-navy-800" type="submit">Search</button>
+              <label><span className="field-label">Service</span><input className="field rounded-lg" name="q" type="search" maxLength={100} placeholder="Website developer, mechanic…"/></label>
+              <label><span className="field-label">Location</span><select className="field rounded-lg" name="state" defaultValue=""><option value="">Anywhere in Nigeria</option>{catalog.states.map(state=><option value={state.code} key={state.code}>{state.name}</option>)}</select></label>
+              <button className="mt-auto h-[46px] rounded-lg bg-navy-900 px-6 text-sm font-semibold text-white shadow-sm transition-all hover:bg-navy-800 hover:shadow-glow-teal active:scale-[0.98]" type="submit">Search</button>
             </div>
           </form>
-          <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm">{catalog.categories.slice(0,4).map(category=><Link key={category.slug} className="quiet-link" href={`/providers?category=${category.slug}`}>{category.name}</Link>)}</div>
-          <div className="mt-8 flex flex-wrap items-center gap-x-7 gap-y-3"><Button href="/providers" size="lg">Browse providers</Button><Link href="/signup" className="quiet-link py-3 text-sm font-semibold">Create a TrustLink →</Link><Link href="#preview" className="quiet-link py-3 text-sm font-semibold">View an example →</Link></div>
+
+          <div className="mt-4 flex flex-wrap gap-2 text-xs">
+            {catalog.categories.slice(0, 5).map(category => (
+              <Link
+                key={category.slug}
+                className="inline-flex items-center rounded-full border border-surface-200/80 bg-white/80 px-3.5 py-1 font-medium text-surface-700 shadow-sm backdrop-blur-sm transition-all hover:border-teal-500 hover:bg-white hover:text-teal-700 hover:shadow-glow-teal"
+                href={`/providers?category=${category.slug}`}
+              >
+                {category.name}
+              </Link>
+            ))}
+          </div>
+
+          <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
+            <Button href="/providers" size="lg" className="rounded-full shadow-antigravity-pill transition-transform hover:scale-[1.02] active:scale-[0.98]">
+              Browse providers
+            </Button>
+            <Link href="/signup" className="quiet-link py-3 text-sm font-semibold">Create a TrustLink →</Link>
+            <Link href="#preview" className="quiet-link py-3 text-sm font-semibold">View an example →</Link>
+          </div>
         </div>
-        <div className="relative lg:pl-5"><p className="mb-3 text-xs font-medium tracking-wide text-surface-600">The agreement stays clear after you find each other</p><HeroRecord/></div>
+
+        <div className="relative lg:pl-5">
+          <p className="mb-3 text-center text-xs font-medium tracking-wide text-surface-600 lg:text-right">
+            The agreement stays clear after you find each other
+          </p>
+          <HeroRecord/>
+        </div>
       </div>
     </section>
     <section className="section border-b border-[#dbe2e3] bg-white" aria-labelledby="published-providers-heading"><div className="shell">
