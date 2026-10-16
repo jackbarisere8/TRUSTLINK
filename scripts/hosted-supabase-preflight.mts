@@ -27,6 +27,12 @@ const expectedMigrations = [
   "20261005000002_unified_accounts.sql",
   "20261005000003_provider_services_availability.sql",
   "20261005000004_provider_search.sql",
+  "20261014000000_public_booking_requests.sql",
+  "20261014000001_provider_requests_conversion.sql",
+  "20261015000000_customer_account_bookings.sql",
+  "20261015000001_notifications_inbox_delivery.sql",
+  "20261015000002_trust_profile_reviews_integrity.sql",
+  "20261016000000_admin_moderation_operations.sql",
 ] as const;
 
 const expectedEvidenceMimeTypes = [
@@ -68,7 +74,7 @@ const migrationNames = (await readdir(migrationDirectory))
   .filter(name => name.endsWith(".sql"))
   .sort();
 record(
-  "Local migration sequence is the reviewed 22-file manifest",
+  "Local migration sequence is the reviewed 28-file manifest",
   JSON.stringify(migrationNames) === JSON.stringify(expectedMigrations),
 );
 

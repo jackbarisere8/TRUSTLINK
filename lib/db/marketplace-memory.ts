@@ -1033,6 +1033,10 @@ export class MemoryMarketplaceRepository implements MarketplaceRepository {
     });
   }
 
+  seedCustomer(id: string, name: string, username: string) {
+    this.customers.set(id, { id, name, username });
+  }
+
   seedBooking(booking: Partial<BookingRecord> & { id: string; customerId: string; providerId: string; status: BookingRecord["status"] }) {
     const full: BookingRecord = {
       id: booking.id,
