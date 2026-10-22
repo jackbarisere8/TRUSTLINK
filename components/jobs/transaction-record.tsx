@@ -2,10 +2,21 @@ import Link from "next/link";
 import type { PublicJobProjection } from "@/lib/db/types";
 import { StatusPill } from "@/components/ui/status-pill";
 import { dateLabel, money } from "@/lib/format";
+import { Calendar, RefreshCcw, ShieldAlert, FileText, CheckCircle2 } from "lucide-react";
 
-type TransactionRecordData = PublicJobProjection | (Omit<PublicJobProjection, "publicId"> & { publicId?: never });
+type TransactionRecordData =
+  | PublicJobProjection
+  | (Omit<PublicJobProjection, "publicId"> & { publicId?: never });
 
-export function TransactionRecord({ record, compact = false, example = false, preview = false, publicAgreement = false, children, headingLevel = 1 }: {
+export function TransactionRecord({
+  record,
+  compact = false,
+  example = false,
+  preview = false,
+  publicAgreement = false,
+  children,
+  headingLevel = 1,
+}: {
   record: TransactionRecordData;
   compact?: boolean;
   example?: boolean;
@@ -15,76 +26,266 @@ export function TransactionRecord({ record, compact = false, example = false, pr
   headingLevel?: 1 | 2;
 }) {
   const Heading = compact || headingLevel === 2 ? "h2" : "h1";
-  if (publicAgreement) return <article className="transaction-record public-agreement border border-[#dbe2e3] bg-white text-navy-900">
-    <div className="px-6 py-8 sm:px-12 sm:py-10">
-      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-b border-[#dbe2e3] pb-5 text-xs font-medium text-surface-600">
-        <span>TrustLink / Transaction record</span>
-        <span>Record ID <code className="record-id text-navy-900">{record.publicId}</code></span>
+  const revisionsText = `${record.revisionsIncluded} included ${
+    record.revisionsIncluded === 1 ? "round" : "rounds"
+  }`;
+
+  if (publicAgreement) {
+    return (
+      <article className="transaction-record public-agreement rounded-2xl border border-[#E6E0D6] bg-white text-[#12181F] shadow-xs">
+        <div className="px-6 py-8 sm:px-10 sm:py-10">
+          {/* Header Row */}
+          <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-b border-[#E6E0D6] pb-5 text-xs font-medium text-[#5F6B76]">
+            <span>TrustLink / Agreement record</span>
+            <span>
+              Record ID <code className="record-id font-mono font-semibold text-[#12181F]">{record.publicId}</code>
+            </span>
+          </div>
+
+          {/* Provider presence */}
+          <div className="border-b border-[#E6E0D6] py-6">
+            <p className="font-mono text-2xs font-semibold uppercase tracking-wider text-[#7A8692]">Provider</p>
+            <div className="mt-1 flex flex-wrap items-baseline gap-2">
+              <Link
+                href={"/p/" + record.provider.username}
+                className="font-semibold text-[#12181F] underline decoration-[#c2d1d3] underline-offset-4 hover:decoration-[#0B5F59]"
+              >
+                {record.provider.displayName}
+              </Link>
+              {(record.provider.headline || record.providerLocation) && (
+                <span className="text-xs text-[#5F6B76]">
+                  {[record.provider.headline, record.providerLocation].filter(Boolean).join(" · ")}
+                </span>
+              )}
+            </div>
+          </div>
+
+          {/* Service Title */}
+          <div className="border-b border-[#E6E0D6] py-7 sm:py-8">
+            <p className="font-mono text-2xs font-semibold uppercase tracking-wider text-[#7A8692]">Service</p>
+            <h1 className="page-heading mt-2 text-[2.1rem] sm:text-[2.6rem] font-bold tracking-tight text-[#12181F]">
+              {record.service}
+            </h1>
+          </div>
+
+          {/* Current Status */}
+          <div className="border-b border-[#E6E0D6] py-5">
+            <p className="font-mono text-2xs font-semibold uppercase tracking-wider text-[#7A8692]">Current status</p>
+            <div className="mt-1.5">
+              <StatusPill status={record.status} showDot={false} className="text-sm font-semibold" />
+            </div>
+          </div>
+
+          {/* Section: Agreed Scope */}
+          <section className="border-b border-[#E6E0D6] py-7">
+            <div className="flex items-center gap-2">
+              <FileText className="size-4 text-[#0B5F59]" />
+              <h2 className="text-base font-semibold text-[#12181F]">Agreed scope</h2>
+            </div>
+            <p className="mt-3.5 max-w-prose whitespace-pre-line text-sm leading-relaxed text-[#4A5560]">
+              {record.scope}
+            </p>
+          </section>
+
+          {/* Section: Fee & Deadline */}
+          <dl className="grid gap-6 border-b border-[#E6E0D6] py-7 sm:grid-cols-2">
+            <div>
+              <dt className="font-mono text-2xs font-semibold uppercase tracking-wider text-[#7A8692]">Agreed fee</dt>
+              <dd className="mt-1 text-2xl font-bold tracking-tight text-[#12181F] tabular-nums">
+                {money(record.price, record.currency)}
+              </dd>
+            </div>
+            <div>
+              <dt className="font-mono text-2xs font-semibold uppercase tracking-wider text-[#7A8692]">Deadline</dt>
+              <dd className="mt-1 text-sm font-semibold text-[#12181F]">
+                <time className="record-time" dateTime={record.deadline}>
+                  {dateLabel(record.deadline)}
+                </time>
+              </dd>
+            </div>
+          </dl>
+
+          {/* Section: Deliverables */}
+          <section className="border-b border-[#E6E0D6] py-7">
+            <h2 className="text-base font-semibold text-[#12181F]">Deliverables</h2>
+            <ol className="mt-3 divide-y divide-[#F0EBE3]">
+              {record.deliverables.map((deliverable, index) => (
+                <li key={index} className="grid grid-cols-[2rem_1fr] gap-2 py-3 text-sm leading-relaxed text-[#4A5560]">
+                  <span className="pt-0.5 font-mono text-xs text-[#7A8692]">
+                    {String(index + 1).padStart(2, "0")}
+                  </span>
+                  <span>{deliverable}</span>
+                </li>
+              ))}
+            </ol>
+          </section>
+
+          {/* Section: Revisions */}
+          <section className="border-b border-[#E6E0D6] py-7">
+            <h2 className="text-base font-semibold text-[#12181F]">Revision terms</h2>
+            <p className="mt-2.5 text-sm text-[#4A5560]">
+              <span className="font-semibold text-[#12181F]">{revisionsText}</span>
+              <span className="ml-2 text-[#7A8692]">· {record.revisionsUsed} used</span>
+            </p>
+          </section>
+
+          {/* Section: Cancellation terms */}
+          <section className="border-b border-[#E6E0D6] py-7">
+            <h2 className="text-base font-semibold text-[#12181F]">Cancellation terms</h2>
+            <p className="mt-2.5 max-w-prose whitespace-pre-line text-sm leading-relaxed text-[#4A5560]">
+              {record.cancellationTerms}
+            </p>
+          </section>
+
+          {/* Single Consolidated Payment Disclosure */}
+          <div className="pt-6 pb-2">
+            <p className="text-xs leading-relaxed text-[#7A8692]">
+              Payments happen directly between the parties. A recorded payment is a provider declaration, not independent verification by TrustLink.
+            </p>
+          </div>
+
+          {children}
+        </div>
+      </article>
+    );
+  }
+
+  return (
+    <article className="transaction-record overflow-hidden rounded-2xl border border-[#E6E0D6] bg-white text-[#12181F] shadow-xs">
+      <div className="h-1 bg-[#0B5F59]" aria-hidden="true" />
+      <div className={compact ? "px-6 py-6 sm:px-8 sm:py-7" : "px-6 py-8 sm:px-10 sm:py-10"}>
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E6E0D6] pb-5 text-xs font-medium text-[#5F6B76]">
+          <span>
+            TrustLink / {preview ? "Agreement preview" : example ? "Example transaction" : "Transaction record"}
+          </span>
+          <span>
+            {preview ? (
+              "Public ID assigned after publication"
+            ) : example ? (
+              "Illustrative record"
+            ) : (
+              <>
+                Record ID <code className="record-id font-mono text-[#12181F]">{record.publicId}</code>
+              </>
+            )}
+          </span>
+        </div>
+
+        <div className="pt-7 pb-6">
+          <p className="font-mono text-2xs font-semibold uppercase tracking-wider text-[#7A8692]">Service</p>
+          <Heading
+            className={
+              compact
+                ? "text-[1.65rem] sm:text-[1.9rem] font-semibold tracking-tight leading-tight mt-1 text-[#12181F]"
+                : "page-heading text-[2.1rem] sm:text-[2.6rem] mt-2 font-bold tracking-tight text-[#12181F]"
+            }
+          >
+            {record.service}
+          </Heading>
+        </div>
+
+        <div className="grid gap-5 sm:grid-cols-[1fr_auto] sm:items-end border-b border-[#E6E0D6] pb-6">
+          <div>
+            <p className="font-mono text-2xs font-semibold uppercase tracking-wider text-[#7A8692]">Provider</p>
+            <Link
+              href={example ? "/p/amaka" : "/p/" + record.provider.username}
+              className="font-semibold text-[#12181F] underline decoration-[#c2d1d3] underline-offset-4 hover:decoration-[#0B5F59]"
+            >
+              {record.provider.displayName}
+            </Link>
+            {!compact && (
+              <p className="mt-1 text-xs text-[#5F6B76]">
+                {record.provider.headline} · {record.providerLocation}
+              </p>
+            )}
+          </div>
+          <div className="sm:text-right">
+            <p className="font-mono text-2xs font-semibold uppercase tracking-wider text-[#7A8692]">Current status</p>
+            <div className="mt-1">
+              <StatusPill status={record.status} />
+            </div>
+          </div>
+        </div>
+
+        <section className="py-6">
+          <h2 className="font-mono text-2xs font-semibold uppercase tracking-wider text-[#7A8692]">Agreed scope</h2>
+          <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-[#4A5560] max-w-prose">
+            {record.scope}
+          </p>
+        </section>
+
+        {!compact && (
+          <section className="pb-6">
+            <h2 className="font-mono text-2xs font-semibold uppercase tracking-wider text-[#7A8692]">Deliverables</h2>
+            <ol className="mt-2 divide-y divide-[#F0EBE3]">
+              {record.deliverables.map((deliverable, index) => (
+                <li key={index} className="grid grid-cols-[2rem_1fr] gap-2 py-3 text-sm leading-relaxed text-[#4A5560]">
+                  <span className="font-mono text-xs text-[#7A8692] pt-0.5">
+                    {String(index + 1).padStart(2, "0")}
+                  </span>
+                  <span>{deliverable}</span>
+                </li>
+              ))}
+            </ol>
+          </section>
+        )}
+
+        <dl className="grid grid-cols-2 sm:grid-cols-3 gap-x-6 gap-y-6 border-y border-[#E6E0D6] py-6">
+          <div>
+            <dt className="font-mono text-2xs font-semibold uppercase tracking-wider text-[#7A8692]">Agreed fee</dt>
+            <dd className="mt-1 text-xl sm:text-2xl font-bold tracking-tight text-[#12181F] tabular-nums">
+              {money(record.price, record.currency)}
+            </dd>
+          </div>
+          <div>
+            <dt className="font-mono text-2xs font-semibold uppercase tracking-wider text-[#7A8692]">Deadline</dt>
+            <dd className="mt-1 text-sm font-semibold text-[#12181F]">
+              <time className="record-time" dateTime={record.deadline}>
+                {dateLabel(record.deadline)}
+              </time>
+            </dd>
+          </div>
+          <div>
+            <dt className="font-mono text-2xs font-semibold uppercase tracking-wider text-[#7A8692]">Revisions</dt>
+            <dd className="mt-1 text-sm font-semibold text-[#12181F]">
+              {revisionsText}
+              {!compact && (
+                <span className="block text-xs font-normal text-[#7A8692] mt-0.5">
+                  {record.revisionsUsed} used
+                </span>
+              )}
+            </dd>
+          </div>
+        </dl>
+
+        {compact && example && (
+          <div className="grid gap-5 border-b border-[#E6E0D6] py-5 sm:grid-cols-2">
+            <div>
+              <p className="font-mono text-2xs font-semibold uppercase tracking-wider text-[#7A8692]">Participants</p>
+              <p className="mt-1 text-xs text-[#12181F]">Provider listed · Client acceptance pending</p>
+            </div>
+            <div>
+              <p className="font-mono text-2xs font-semibold uppercase tracking-wider text-[#7A8692]">Activity / evidence</p>
+              <p className="mt-1 text-xs text-[#7A8692]">No delivery submitted yet</p>
+            </div>
+          </div>
+        )}
+
+        {!compact && (
+          <section className="pt-6">
+            <h2 className="font-mono text-2xs font-semibold uppercase tracking-wider text-[#7A8692]">Cancellation terms</h2>
+            <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-[#4A5560] max-w-prose">
+              {record.cancellationTerms}
+            </p>
+          </section>
+        )}
+
+        <p className="pt-6 text-xs leading-relaxed text-[#7A8692]">
+          Payments happen directly between the parties. A recorded payment is a provider declaration, not independent verification by TrustLink.
+        </p>
+
+        {children}
       </div>
-      <div className="border-b border-[#dbe2e3] py-7">
-        <p className="field-label">Provider</p>
-        <Link href={"/p/" + record.provider.username} className="font-semibold underline decoration-[#c2d1d3] underline-offset-4 hover:decoration-teal-700">{record.provider.displayName}</Link>
-        {(record.provider.headline || record.providerLocation) && <p className="mt-1 text-sm text-surface-600">{[record.provider.headline, record.providerLocation].filter(Boolean).join(" · ")}</p>}
-      </div>
-      <div className="border-b border-[#dbe2e3] py-8 sm:py-9">
-        <p className="field-label">Service</p>
-        <h1 className="page-heading mt-2 text-[2.15rem] sm:text-[2.9rem]">{record.service}</h1>
-      </div>
-      <div className="border-b border-[#dbe2e3] py-5">
-        <p className="field-label">Current status</p>
-        <StatusPill status={record.status} showDot={false} className="text-sm"/>
-      </div>
-      <section className="border-b border-[#dbe2e3] py-7">
-        <h2 className="text-base font-semibold">Agreed terms</h2>
-        <p className="field-label mt-5">Scope</p>
-        <p className="max-w-prose whitespace-pre-line text-sm leading-7">{record.scope}</p>
-      </section>
-      <dl className="grid gap-6 border-b border-[#dbe2e3] py-7 sm:grid-cols-2">
-        <div><dt className="field-label">Agreed fee</dt><dd className="text-xl font-semibold tracking-tight tabular-nums sm:text-2xl">{money(record.price, record.currency)}</dd></div>
-        <div><dt className="field-label">Deadline</dt><dd className="text-sm font-semibold"><time className="record-time" dateTime={record.deadline}>{dateLabel(record.deadline)}</time></dd></div>
-      </dl>
-      <section className="border-b border-[#dbe2e3] py-7">
-        <h2 className="text-base font-semibold">Deliverables</h2>
-        <ol className="mt-3 divide-y divide-[#e9eeee]">{record.deliverables.map((deliverable, index) => <li key={index} className="grid grid-cols-[2rem_1fr] gap-2 py-3 text-sm leading-6"><span className="pt-1 font-mono text-xs text-surface-500">{String(index + 1).padStart(2, "0")}</span><span>{deliverable}</span></li>)}</ol>
-      </section>
-      <section className="border-b border-[#dbe2e3] py-7">
-        <h2 className="text-base font-semibold">Revision terms</h2>
-        <p className="mt-4 text-sm"><span className="font-semibold">{record.revisionsIncluded} included {record.revisionsIncluded === 1 ? "round" : "rounds"}</span><span className="ml-2 text-surface-600">· {record.revisionsUsed} used</span></p>
-      </section>
-      <section className="border-b border-[#dbe2e3] py-7">
-        <h2 className="text-base font-semibold">Cancellation terms</h2>
-        <p className="mt-4 max-w-prose whitespace-pre-line text-sm leading-7">{record.cancellationTerms}</p>
-      </section>
-      <p className="pt-6 text-xs leading-6 text-surface-600">Payments happen directly between the parties. A recorded payment is a provider declaration, not independent verification by TrustLink.</p>
-      {children}
-    </div>
-  </article>;
-  return <article className="transaction-record overflow-hidden border border-[#dbe2e3] bg-white text-navy-900">
-    <div className="h-1 bg-navy-900" aria-hidden="true" />
-    <div className={compact ? "px-6 py-6 sm:px-9 sm:py-8" : "px-6 py-8 sm:px-12 sm:py-11"}>
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#dbe2e3] pb-5 text-xs font-medium text-surface-600">
-        <span>TrustLink / {preview ? "Agreement preview" : example ? "Example transaction" : "Transaction record"}</span>
-        <span>{preview ? "Public ID assigned after publication" : example ? "Illustrative record" : <>Record ID <code className="record-id text-navy-900">{record.publicId}</code></>}</span>
-      </div>
-      <div className="pt-7 pb-7 sm:pt-9 sm:pb-9">
-        <p className="field-label">Service</p>
-        <Heading className={compact ? "text-[1.65rem] sm:text-[1.9rem] font-semibold tracking-[-.045em] leading-tight mt-2" : "page-heading text-[2.15rem] sm:text-[2.9rem] mt-2"}>{record.service}</Heading>
-      </div>
-      <div className="grid gap-5 sm:grid-cols-[1fr_auto] sm:items-end border-b border-[#dbe2e3] pb-7">
-        <div><p className="field-label">Provider</p><Link href={example ? "/p/amaka" : "/p/" + record.provider.username} className="font-semibold underline decoration-[#c2d1d3] underline-offset-4 hover:decoration-teal-700">{record.provider.displayName}</Link>{!compact && <p className="text-sm text-surface-600 mt-1">{record.provider.headline} · {record.providerLocation}</p>}</div>
-        <div className="sm:text-right"><p className="field-label">Current status</p><StatusPill status={record.status}/></div>
-      </div>
-      <section className="py-7"><h2 className="field-label">Agreed scope</h2><p className="text-sm leading-7 whitespace-pre-line max-w-prose">{record.scope}</p></section>
-      {!compact && <section className="pb-7"><h2 className="field-label">Deliverables</h2><ol className="divide-y divide-[#e9eeee]">{record.deliverables.map((deliverable, index) => <li key={index} className="grid grid-cols-[2rem_1fr] gap-2 py-3 text-sm leading-6"><span className="font-mono text-xs text-surface-500 pt-1">{String(index + 1).padStart(2, "0")}</span><span>{deliverable}</span></li>)}</ol></section>}
-      <dl className="grid grid-cols-2 sm:grid-cols-3 gap-x-6 gap-y-7 border-y border-[#dbe2e3] py-7">
-        <div><dt className="field-label">Agreed fee</dt><dd className="text-xl sm:text-2xl font-semibold tracking-tight tabular-nums">{money(record.price, record.currency)}</dd></div>
-        <div><dt className="field-label">Deadline</dt><dd className="text-sm font-semibold"><time className="record-time" dateTime={record.deadline}>{dateLabel(record.deadline)}</time></dd></div>
-        <div><dt className="field-label">Revisions</dt><dd className="text-sm font-semibold">{record.revisionsIncluded} rounds{!compact && <span className="block text-surface-600 font-normal mt-1">{record.revisionsUsed} used</span>}</dd></div>
-      </dl>
-      {compact && example && <div className="grid gap-5 border-b border-[#dbe2e3] py-6 sm:grid-cols-2"><div><p className="field-label">Participants</p><p className="text-sm">Provider listed · Client acceptance pending</p></div><div><p className="field-label">Activity / evidence</p><p className="text-sm text-surface-600">No delivery submitted yet</p></div></div>}
-      {!compact && <section className="pt-7"><h2 className="field-label">Cancellation terms</h2><p className="text-sm leading-7 whitespace-pre-line max-w-prose">{record.cancellationTerms}</p></section>}
-      <p className="text-xs leading-6 text-surface-600 pt-7">Payments happen directly between the parties. A recorded payment is a provider declaration, not independent verification by TrustLink.</p>
-      {children}
-    </div>
-  </article>;
+    </article>
+  );
 }

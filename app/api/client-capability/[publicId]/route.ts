@@ -51,3 +51,21 @@ export async function POST(request: Request, context: { params: Promise<{ public
     return Response.json({ error: publicError(error) }, { status: 400, headers: { "Cache-Control": "no-store" } });
   }
 }
+
+export async function DELETE(request: Request, context: { params: Promise<{ publicId: string }> }) {
+  try {
+    const { publicId } = await context.params;
+    if (!hasSameOrigin(request)) {
+      return Response.json({ error: "Invalid request origin." }, { status: 403 });
+    }
+    const aggregate = await db.getAggregate(publicId, true);
+    const response = NextResponse.json({ success: true }, { headers: { "Cache-Control": "no-store" } });
+    response.cookies.delete({ name: capabilityCookie(publicId), path: capabilityCookiePath(publicId) });
+    if (aggregate) {
+      response.cookies.delete({ name: evidenceCapabilityCookie(aggregate.job.id), path: evidenceCapabilityCookiePath(aggregate.job.id) });
+    }
+    return response;
+  } catch {
+    return Response.json({ error: "Could not forget session." }, { status: 400 });
+  }
+}
