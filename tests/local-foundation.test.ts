@@ -38,6 +38,7 @@ test("storage selection is explicit and production refuses local or incomplete S
   for (const env of [{}, { TRUSTLINK_STORAGE: "typo" }, { NODE_ENV: "production", TRUSTLINK_STORAGE: "local" }, { TRUSTLINK_STORAGE: "supabase" }]) {
     assert.throws(() => resolveStorageMode(env));
   }
+  assert.equal(resolveStorageMode({ TRUSTLINK_STORAGE: "supabase", NEXT_PUBLIC_SUPABASE_URL: "https://project.supabase.co", NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "public-key", SUPABASE_SERVICE_ROLE_KEY: "server-key" }), "supabase");
   assert.equal(resolveStorageMode({ TRUSTLINK_STORAGE: "local", NODE_ENV: "development" }), "local");
 });
 

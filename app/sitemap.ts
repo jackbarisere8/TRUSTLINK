@@ -90,13 +90,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         }
       }
     } else {
-      // In local development or testing mode, include illustrative profile
-      providerRoutes.push({
-        url: `${baseUrl}/p/amaka`,
-        lastModified: new Date(),
-        changeFrequency: "weekly",
-        priority: 0.8,
-      });
+      // Local development and test mode has no published provider registry.
+      // Never add synthetic profiles to an indexable sitemap.
     }
   } catch {
     // If database query fails, sitemap still renders cleanly with static routes

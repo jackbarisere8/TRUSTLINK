@@ -1,5 +1,60 @@
 # Phase 0: Marketplace expansion baseline and readiness audit
 
+## Current revalidation — 2 December 2026
+
+This section is the current Phase 0 snapshot and supersedes the October 2026 counts and readiness statements below. The older audit remains as a dated record of its earlier repository state.
+
+### Result
+
+The local Phase 0 baseline passes. The current marketplace architecture in [ADR-001](./ADR-001-MARKETPLACE-EXPANSION.md) matches the implementation and its current test coverage. No application, backend, or schema logic was deliberately edited; only this report and the ADR were refreshed. The Next.js dev/build checks regenerated ignored `.next` output and normalized tracked generated `next-env.d.ts` to match the repository version.
+
+The next hosted phase is not ready to run. `.env.local` selects local storage and has no Supabase URL or keys, the Supabase CLI is not installed, and no `supabase/config.toml` is present. The read-only hosted preflight passed the local 30-file migration-manifest check but failed its hosted configuration checks: 2 of 10 checks passed. No remote endpoint was contacted and no hosted project was changed.
+
+### Starting state and overlap
+
+- Branch: `main`
+- Starting commit: `670946f246bbd3073ce12f22e943267851859ad6`
+- At audit start: 66 tracked files had unstaged modifications, 35 files were untracked, and no changes were staged. After Next.js regenerated `next-env.d.ts`, 65 tracked files remained modified before the two report updates. Current status is 67 tracked modifications (including these two docs), 35 untracked files, and no staged changes.
+- There are 30 migration files in the current working tree. The two latest migrations, `20261116000000_shared_rate_limits.sql` and `20261116000001_privacy_requests.sql`, are untracked user work and are included in the current generated type and hosted preflight manifests.
+- Existing uncommitted overlap relevant to hosted work includes the two migrations above, `lib/db/database.generated.ts`, `scripts/generate-database-types.mts`, `scripts/hosted-supabase-preflight.mts`, `docs/supabase-setup.md`, and `docs/PHASE-22-HOSTED-SUPABASE.md`. Review these changes together before any remote migration or staging activation.
+- No commit, branch, tag, reset, checkout, stash, or deletion was performed. Existing changes were preserved.
+
+### Current product and architecture map
+
+TrustLink is now a provider discovery, booking, and transaction-record product. Its main public routes are `/`, `/providers`, `/p/[username]`, and `/j/[publicId]`. Providers manage services, availability, requests, and transactions in `/dashboard`; customers manage bookings and transactions in `/account`; administrators manage moderation, disputes, reports, queues, audit history, and privacy requests in `/admin`.
+
+The 30 ordered migrations cover unified account/profile identity; provider profiles and publication/moderation; canonical service categories, service definitions and provider offerings; Nigeria state/LGA references; service areas, availability and private nearby origins; bookings, immutable booking events and slot holds; the canonical transaction aggregate, participants, terms, payment reports, delivery, revisions, disputes, evidence, reviews and trust events; notification intents, in-app inbox and email delivery; moderation and audit logs; shared rate limits; and privacy requests. The server authorizes users or scoped client capabilities before using the elevated Supabase repository. Browser roles are denied direct access to private application tables and privileged RPCs, while narrow public projections serve provider search, profiles and transaction pages.
+
+The current product names and lifecycle agree with the controlling Version 3.1 brief: one account may be a customer and enable a provider workspace; a **booking request** follows `REQUESTED → TERMS_SENT → CONFIRMED`; the **transaction** remains the single source of truth for acceptance and subsequent work. “Provider service” means an offering attached to a canonical service definition. No second booking/order lifecycle has been introduced.
+
+The defaults are present in code and migrations: `Africa/Lagos`, 72-hour request expiry, 24-hour final-terms slot hold, and provider capacity of one by default. Before confirmation, booking submissions use state, optional LGA/Area Council and broad-area details. The auth-interruption draft stores only structured booking choices and broad location in `sessionStorage`; it omits the request description and exact address. Exact customer location remains private to the authorized transaction participants after confirmation.
+
+### Nigerian administrative data provenance
+
+The repository’s `data/nigeria-administrative-areas.json` records the source as OSGOF boundaries distributed by OCHA HDX, with the World Bank Data Catalog copy licensed CC BY 4.0. Its source validity date is 22 February 2017, retrieval date 5 October 2026, and it stores both source and normalized SHA-256 checksums. The importer validates 37 state/FCT units, 774 LGA/Area Council units, six FCT Area Councils, unique administrative codes, and valid parent-state references. The seed and tests exercise those counts.
+
+The current [INEC State Offices directory](https://www.inecnigeria.org/about/state-offices/) reports 36 States plus FCT and 774 LGA offices, consistent with the reference counts. The live source check supports the dataset’s stated license and counts; it does not establish that every 2017 boundary/name is current. Complete a name-by-name INEC reconciliation before refreshing the imported reference. The selected dataset is the [Nigeria administrative boundaries catalog entry](https://datacatalog.worldbank.org/search/dataset/0039368/nigeria-administrative-boundaries).
+
+### Baseline checks run
+
+| Check | Result |
+|---|---|
+| `npm run typecheck` | Passed, including generated database type drift check. The first attempt found malformed ignored `.next/dev/types/validator.ts`; the public browser run regenerated that Next.js artifact, after which typecheck passed. |
+| `npm run lint` | Passed with no reported warnings or errors. |
+| `npm test` | Passed: 149 tests, 0 failures. |
+| `npm run build` | Passed after the stale ignored Next.js route validator was regenerated. |
+| `npm run test:browser` | Passed: 11 public browser tests. |
+| `npm run test:workflow` | Passed: 8 production-server workflow tests against the local test Supabase fixture and PGlite. This is not hosted Supabase evidence. |
+| `npm run supabase:hosted:preflight` | Hosted checks unavailable: 2/10 checks passed. Migration manifest passed; required hosted URL/keys and HTTPS deployment configuration are absent. The script is read-only. |
+
+The existing browser suite checks public page behavior, responsive overflow, search recovery, and keyboard operation. Its documented viewport coverage spans 375–1920 px. The workflow suite covers account, provider, marketplace booking, transaction conversion and password recovery paths through the local fixture.
+
+### Phase 0 gate and next action
+
+Phase 0 passes its local baseline gate. Phase 1 remains externally blocked until a dedicated staging project is configured through the approved secret mechanism. Before that phase begins, review the existing uncommitted migration and generated-schema work as one change set, then obtain real hosted evidence for Auth, RLS/grants, rate limits, Storage, booking/transaction isolation, MFA and scheduled operations. Do not describe the local Supabase fixture as hosted verification.
+
+One documentation mismatch remains: [PRD.md](../PRD.md) still presents marketplace discovery and booking as out of scope for V0.1, while the controlling Version 3.1 implementation brief and application include those routes and flows. Treat that PRD section as a historical product baseline until the product owner reconciles it.
+
 - Date: 2026-10-04
 - Starting branch: `main`
 - Starting commit: `031a585ec47b58502ec16340c6a83d471dbcc86d`

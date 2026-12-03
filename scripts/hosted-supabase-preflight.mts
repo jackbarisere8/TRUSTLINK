@@ -1,6 +1,7 @@
 import { readdir } from "node:fs/promises";
 import path from "node:path";
 import { createClient } from "@supabase/supabase-js";
+import { resolveSupabasePublishableKey } from "../lib/supabase-config";
 
 type Check = { name: string; passed: boolean };
 
@@ -33,6 +34,10 @@ const expectedMigrations = [
   "20261015000001_notifications_inbox_delivery.sql",
   "20261015000002_trust_profile_reviews_integrity.sql",
   "20261016000000_admin_moderation_operations.sql",
+  "20261116000000_shared_rate_limits.sql",
+  "20261116000001_privacy_requests.sql",
+  "20261203000000_request_bound_privacy_deletion.sql",
+  "20261203000001_deferred_participant_validation.sql",
 ] as const;
 
 const expectedEvidenceMimeTypes = [
@@ -62,7 +67,13 @@ const validHttpsUrl = (value: string | undefined) => {
 
 record("TRUSTLINK_STORAGE selects Supabase", process.env.TRUSTLINK_STORAGE === "supabase");
 const supabaseUrl = configured("NEXT_PUBLIC_SUPABASE_URL");
-const publicKey = configured("NEXT_PUBLIC_SUPABASE_ANON_KEY");
+let publicKey: string | undefined;
+try {
+  publicKey = resolveSupabasePublishableKey(process.env);
+  record("Supabase publishable key is configured", Boolean(publicKey));
+} catch {
+  record("Supabase publishable key configuration is valid", false);
+}
 const serverKey = configured("SUPABASE_SERVICE_ROLE_KEY");
 const appUrl = configured("NEXT_PUBLIC_APP_URL");
 record("Supabase URL is hosted HTTPS", validHttpsUrl(supabaseUrl));
@@ -74,14 +85,13 @@ const migrationNames = (await readdir(migrationDirectory))
   .filter(name => name.endsWith(".sql"))
   .sort();
 record(
-  "Local migration sequence is the reviewed 28-file manifest",
+  "Local migration sequence is the reviewed 32-file manifest",
   JSON.stringify(migrationNames) === JSON.stringify(expectedMigrations),
 );
 
 const canCheckRemote = Boolean(
   process.env.TRUSTLINK_STORAGE === "supabase" &&
   validHttpsUrl(supabaseUrl) &&
-  validHttpsUrl(appUrl) &&
   publicKey &&
   serverKey &&
   publicKey !== serverKey,
@@ -104,14 +114,18 @@ if (canCheckRemote) {
       serverProjection,
       serverReadRpc,
       evidenceBucket,
+      publicDeletion,
+      serverDeletion,
     ] = await Promise.all([
       publicClient.from("jobs").select("id").limit(1),
       publicClient.from("public_job_records").select("public_id").limit(1),
-      publicClient.rpc("tl_read_job", { p_public_id: opaqueMissingId, p_include_private: false }),
+      publicClient.rpc("tl_read_job", { p_id: opaqueMissingId, p_public: true }),
       serverClient.from("jobs").select("id").limit(1),
       serverClient.from("public_job_records").select("public_id").limit(1),
-      serverClient.rpc("tl_read_job", { p_public_id: opaqueMissingId, p_include_private: false }),
+      serverClient.rpc("tl_read_job", { p_id: opaqueMissingId, p_public: true }),
       serverClient.storage.getBucket("transaction-evidence"),
+      publicClient.rpc("tl_execute_privacy_deletion_database", { p_request_id: "00000000-0000-0000-0000-000000000000" }),
+      serverClient.rpc("tl_execute_privacy_deletion_database", { p_request_id: "00000000-0000-0000-0000-000000000000" }),
     ]);
 
     record("Public key cannot read application tables", Boolean(publicJobs.error));
@@ -120,6 +134,8 @@ if (canCheckRemote) {
     record("Server key can read application tables", !serverJobs.error);
     record("Server key can read server-only views", !serverProjection.error);
     record("Server key can execute the private aggregate reader", !serverReadRpc.error);
+    record("Public key cannot execute account deletion", publicDeletion.error?.code === "42501");
+    record("Request-bound deletion migration is active", serverDeletion.error?.message.includes("privacy_request_not_processing") === true);
     record("Private transaction-evidence bucket exists", !evidenceBucket.error && evidenceBucket.data?.public === false);
     record(
       "Evidence bucket enforces the 10 MiB limit",
@@ -133,7 +149,7 @@ if (canCheckRemote) {
     record("Hosted Supabase endpoints are reachable", false);
   }
 } else {
-  record("Hosted read-only checks can run", false);
+  record("Hosted Supabase read-only checks can run", false);
 }
 
 for (const check of checks) console.log(`${check.passed ? "PASS" : "FAIL"}: ${check.name}`);

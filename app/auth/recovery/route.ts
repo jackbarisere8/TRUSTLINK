@@ -18,7 +18,7 @@ function applicationRedirect(path: string, request: NextRequest) {
 }
 
 export async function GET(request: NextRequest) {
-  const limit = consumeRateLimit("auth.recovery.callback.address", clientAddressFromHeaders(request.headers), rateLimitPolicies.authCallbackAddress);
+  const limit = await consumeRateLimit("auth.recovery.callback.address", clientAddressFromHeaders(request.headers), rateLimitPolicies.authCallbackAddress);
   if (!limit.allowed) {
     recordOperationalEvent({ event: "auth.recovery.complete", outcome: "rate_limited", retryAfterSeconds: limit.retryAfterSeconds });
     return NextResponse.redirect(applicationRedirect("/login?recovery=limited", request));

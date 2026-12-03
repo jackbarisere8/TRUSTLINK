@@ -13,10 +13,11 @@ const navItems = [
   { path: "queues", label: "Queues" },
   { path: "audit", label: "Audit" },
   { path: "users", label: "Users" },
+  { path: "privacy", label: "Privacy" },
   { path: "validation", label: "Validation" },
 ];
 
 export default async function Layout({children}:{children:React.ReactNode}) {
   await requireAdmin();
-  return <><header className="border-b border-[#dbe2e3] bg-white"><div className="shell flex flex-wrap items-center justify-between gap-x-8 gap-y-2 py-3"><Logo/><nav className="flex flex-wrap items-center gap-x-5 gap-y-1 text-sm font-medium text-surface-700" aria-label="Administration">{navItems.map(item=><Link className="py-2 hover:text-teal-800" key={item.path} href={"/admin"+(item.path?"/"+item.path:"")}>{item.label}</Link>)}</nav></div></header>{children}</>;
+  return <><header className="border-b border-[#dbe2e3] bg-white"><div className="shell flex flex-wrap items-center justify-between gap-x-8 gap-y-2 py-3"><Logo/><nav className="flex flex-wrap items-center gap-x-5 gap-y-1 text-sm font-medium text-surface-700" aria-label="Administration">{navItems.map(item=><Link className="py-2 hover:text-teal-800" key={item.path} href={"/admin"+(item.path?"/"+item.path:"")}>{item.label}</Link>)}<Link className="py-2 hover:text-teal-800" href="/mfa">Security</Link></nav></div></header>{children}</>;
 }

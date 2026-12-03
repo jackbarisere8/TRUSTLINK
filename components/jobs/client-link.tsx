@@ -1,16 +1,18 @@
 "use client";
 
-import { startTransition, useEffect, useRef, useState } from "react";
+import { startTransition, useCallback, useEffect, useRef, useState } from "react";
 import { Loader2, AlertCircle, RefreshCw } from "lucide-react";
 
 export function ClientLink({ publicId }: { publicId: string }) {
   const [message, setMessage] = useState("");
   const [claiming, setClaiming] = useState(false);
   const [canRetry, setCanRetry] = useState(false);
+  const [hasSavedToken, setHasSavedToken] = useState(false);
   const savedToken = useRef<string | null>(null);
 
-  async function executeExchange(token: string) {
+  const executeExchange = useCallback(async (token: string) => {
     savedToken.current = token;
+    setHasSavedToken(true);
     setClaiming(true);
     setMessage("");
     setCanRetry(false);
@@ -48,7 +50,7 @@ export function ClientLink({ publicId }: { publicId: string }) {
         "We couldn't open participant access due to a network interruption. Tap retry or reopen your original link."
       );
     }
-  }
+  }, [publicId]);
 
   useEffect(() => {
     function checkHash() {
@@ -62,7 +64,7 @@ export function ClientLink({ publicId }: { publicId: string }) {
     checkHash();
     window.addEventListener("hashchange", checkHash);
     return () => window.removeEventListener("hashchange", checkHash);
-  }, [publicId]);
+  }, [executeExchange]);
 
   return (
     <div aria-live="polite" aria-atomic="true" className="w-full">
@@ -87,7 +89,7 @@ export function ClientLink({ publicId }: { publicId: string }) {
                 Tap the top menu (⋮ or share) and select <strong>&quot;Open in Chrome&quot;</strong> or{" "}
                 <strong>&quot;Open in Safari&quot;</strong>.
               </p>
-              {canRetry && savedToken.current && (
+              {canRetry && hasSavedToken && (
                 <button
                   type="button"
                   onClick={() => {

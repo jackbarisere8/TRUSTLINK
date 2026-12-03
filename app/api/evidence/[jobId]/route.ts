@@ -10,8 +10,7 @@ import { clientAddressFromHeaders } from "@/lib/security/request";
 import { recordOperationalEvent } from "@/lib/observability";
 
 function evidenceMutationLimit(request: Request, jobId: string) {
-  return consumeRateLimits([
-    { scope: "evidence.mutation.address", identifier: clientAddressFromHeaders(request.headers), policy: rateLimitPolicies.evidenceAddress },
+  return consumeRateLimits([    { scope: "evidence.mutation.address", identifier: clientAddressFromHeaders(request.headers), policy: rateLimitPolicies.evidenceAddress },
     { scope: "evidence.mutation.record", identifier: jobId, policy: rateLimitPolicies.evidenceRecord },
   ]);
 }
@@ -30,7 +29,7 @@ export async function POST(request: Request, context: { params: Promise<{ jobId:
       recordOperationalEvent({ event: "evidence.upload", outcome: "rejected" });
       return Response.json({ error: "Invalid request origin." }, { status: 403 });
     }
-    const limit = evidenceMutationLimit(request, jobId);
+    const limit = await evidenceMutationLimit(request, jobId);
     if (!limit.allowed) {
       recordOperationalEvent({ event: "evidence.upload", outcome: "rate_limited", retryAfterSeconds: limit.retryAfterSeconds });
       return evidenceRateLimitResponse(limit.retryAfterSeconds);
@@ -91,7 +90,7 @@ export async function DELETE(request: Request, context: { params: Promise<{ jobI
       recordOperationalEvent({ event: "evidence.delete", outcome: "rejected" });
       return Response.json({ error: "Invalid request origin." }, { status: 403 });
     }
-    const limit = evidenceMutationLimit(request, jobId);
+    const limit = await evidenceMutationLimit(request, jobId);
     if (!limit.allowed) {
       recordOperationalEvent({ event: "evidence.delete", outcome: "rate_limited", retryAfterSeconds: limit.retryAfterSeconds });
       return evidenceRateLimitResponse(limit.retryAfterSeconds);

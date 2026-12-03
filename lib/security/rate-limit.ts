@@ -1,6 +1,7 @@
 import "server-only";
 
 import { createHash } from "node:crypto";
+import { getSupabaseClient } from "@/lib/db/supabase";
 
 export interface RateLimitPolicy {
   limit: number;
@@ -22,9 +23,13 @@ interface Bucket {
 const MAX_BUCKETS = 10_000;
 
 function bucketKey(scope: string, identifier: string) {
-  return createHash("sha256").update(scope).update("\0").update(identifier).digest("hex");
+  return createHash("sha256").update("trustlink-rate-limit\0").update(scope).update("\0").update(identifier).digest("hex");
 }
 
+/**
+ * In-process fallback for local development and unit tests. Production uses
+ * the Postgres-backed store below so limits are shared by every instance.
+ */
 export class MemoryRateLimiter {
   private readonly buckets = new Map<string, Bucket>();
   private lastSweep = 0;
@@ -78,10 +83,69 @@ export class MemoryRateLimiter {
   }
 }
 
+function parseSharedDecision(value: unknown, policy: RateLimitPolicy): RateLimitDecision | null {
+  if (!value || typeof value !== "object") return null;
+  const record = value as Record<string, unknown>;
+  if (typeof record.allowed !== "boolean" || typeof record.remaining !== "number" || typeof record.retryAfterSeconds !== "number") {
+    return null;
+  }
+  return {
+    allowed: record.allowed,
+    limit: policy.limit,
+    remaining: Math.max(0, Math.floor(record.remaining)),
+    retryAfterSeconds: Math.max(0, Math.ceil(record.retryAfterSeconds)),
+  };
+}
+
+/**
+ * Shared limiter backed by the `tl_consume_rate_limit` RPC. If the database
+ * cannot answer, the request fails closed rather than silently falling back to
+ * per-instance memory (which would let an attacker bypass the limit by
+ * reaching a different instance).
+ */
+class SupabaseRateLimiter {
+  async take(scope: string, identifier: string, policy: RateLimitPolicy): Promise<RateLimitDecision> {
+    if (!Number.isInteger(policy.limit) || policy.limit < 1 || !Number.isFinite(policy.windowMs) || policy.windowMs < 1) {
+      throw new Error("Invalid rate-limit policy.");
+    }
+
+    try {
+      const { data, error } = await getSupabaseClient().rpc("tl_consume_rate_limit", {
+        p_key: bucketKey(scope, identifier),
+        p_limit: policy.limit,
+        p_window_ms: Math.ceil(policy.windowMs),
+      });
+      const decision = parseSharedDecision(data, policy);
+      if (error || !decision) {
+        return {
+          allowed: false,
+          limit: policy.limit,
+          remaining: 0,
+          retryAfterSeconds: Math.max(1, Math.ceil(policy.windowMs / 1000)),
+        };
+      }
+      return decision;
+    } catch {
+      return {
+        allowed: false,
+        limit: policy.limit,
+        remaining: 0,
+        retryAfterSeconds: Math.max(1, Math.ceil(policy.windowMs / 1000)),
+      };
+    }
+  }
+}
+
 const globalLimiterKey = Symbol.for("trustlink.application-rate-limiter");
 const globalWithLimiter = globalThis as typeof globalThis & { [globalLimiterKey]?: MemoryRateLimiter };
 const applicationRateLimiter = globalWithLimiter[globalLimiterKey] ?? new MemoryRateLimiter();
 globalWithLimiter[globalLimiterKey] = applicationRateLimiter;
+
+const sharedRateLimiter = new SupabaseRateLimiter();
+
+function usesSharedStore() {
+  return process.env.TRUSTLINK_STORAGE === "supabase";
+}
 
 export const rateLimitPolicies = {
   authLoginAddress: { limit: 30, windowMs: 15 * 60_000 },
@@ -92,6 +156,7 @@ export const rateLimitPolicies = {
   authRecoveryAccount: { limit: 3, windowMs: 60 * 60_000 },
   authCallbackAddress: { limit: 20, windowMs: 15 * 60_000 },
   authPasswordUpdate: { limit: 5, windowMs: 15 * 60_000 },
+  authMfaVerify: { limit: 10, windowMs: 15 * 60_000 },
   capabilityAddress: { limit: 30, windowMs: 15 * 60_000 },
   capabilityRecord: { limit: 10, windowMs: 15 * 60_000 },
   transactionAddress: { limit: 120, windowMs: 5 * 60_000 },
@@ -103,21 +168,29 @@ export const rateLimitPolicies = {
   bookingCreationAddress: { limit: 15, windowMs: 15 * 60_000 },
   bookingCreationAccount: { limit: 5, windowMs: 15 * 60_000 },
   bookingMutationRecord: { limit: 20, windowMs: 15 * 60_000 },
+  privacyExportAccount: { limit: 3, windowMs: 24 * 60 * 60_000 },
+  privacyDeletionAccount: { limit: 2, windowMs: 24 * 60 * 60_000 },
 } satisfies Record<string, RateLimitPolicy>;
 
-export function consumeRateLimit(scope: string, identifier: string, policy: RateLimitPolicy) {
-  return applicationRateLimiter.take(scope, identifier, policy);
+export async function consumeRateLimit(
+  scope: string,
+  identifier: string,
+  policy: RateLimitPolicy,
+): Promise<RateLimitDecision> {
+  return usesSharedStore()
+    ? sharedRateLimiter.take(scope, identifier, policy)
+    : applicationRateLimiter.take(scope, identifier, policy);
 }
 
-export function consumeRateLimits(
+export async function consumeRateLimits(
   inputs: Array<{ scope: string; identifier: string; policy: RateLimitPolicy }>,
-): RateLimitDecision {
+): Promise<RateLimitDecision> {
   let remaining = Number.MAX_SAFE_INTEGER;
   let limit = Number.MAX_SAFE_INTEGER;
   let retryAfterSeconds = 0;
 
   for (const input of inputs) {
-    const decision = consumeRateLimit(input.scope, input.identifier, input.policy);
+    const decision = await consumeRateLimit(input.scope, input.identifier, input.policy);
     remaining = Math.min(remaining, decision.remaining);
     limit = Math.min(limit, decision.limit);
     retryAfterSeconds = Math.max(retryAfterSeconds, decision.retryAfterSeconds);
@@ -127,12 +200,12 @@ export function consumeRateLimits(
   return { allowed: true, limit, remaining, retryAfterSeconds: 0 };
 }
 
-export function checkSearchRateLimit(ip: string): boolean {
-  return consumeRateLimit("search:address", ip, rateLimitPolicies.searchAddress).allowed;
+export async function checkSearchRateLimit(ip: string): Promise<boolean> {
+  return (await consumeRateLimit("search:address", ip, rateLimitPolicies.searchAddress)).allowed;
 }
 
-export function checkBookingCreationRateLimit(ip: string, accountId: string): void {
-  const decision = consumeRateLimits([
+export async function checkBookingCreationRateLimit(ip: string, accountId: string): Promise<void> {
+  const decision = await consumeRateLimits([
     { scope: "booking-creation:address", identifier: ip, policy: rateLimitPolicies.bookingCreationAddress },
     { scope: "booking-creation:account", identifier: accountId, policy: rateLimitPolicies.bookingCreationAccount },
   ]);
@@ -141,10 +214,9 @@ export function checkBookingCreationRateLimit(ip: string, accountId: string): vo
   }
 }
 
-export function checkBookingMutationRateLimit(bookingId: string): void {
-  const decision = consumeRateLimit("booking-mutation:record", bookingId, rateLimitPolicies.bookingMutationRecord);
+export async function checkBookingMutationRateLimit(bookingId: string): Promise<void> {
+  const decision = await consumeRateLimit("booking-mutation:record", bookingId, rateLimitPolicies.bookingMutationRecord);
   if (!decision.allowed) {
     throw new Error("Too many updates to this booking. Please wait a few moments before trying again.");
   }
 }
-

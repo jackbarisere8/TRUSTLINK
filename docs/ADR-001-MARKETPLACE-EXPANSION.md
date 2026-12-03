@@ -229,3 +229,11 @@ Rejected because the product only needs approximate service-area matching and mu
 ## Implementation gate
 
 This ADR authorizes architecture only. Marketplace schema and UI work begins no earlier than the phase defined by the controlling master prompt. Hosted Supabase staging remains the next prerequisite phase.
+
+## Current implementation conformity check — 2 December 2026
+
+The decisions above were rechecked against the current application, 30 migration files, generated database contract, local PGlite tests, and browser workflow tests. Provider discovery, one-account customer/provider access, booking requests, capacity holds, customer acceptance of final terms, and conversion to the canonical transaction lifecycle are implemented in the working tree. The defaults in this ADR are reflected in the domain and database: `Africa/Lagos`, 72-hour request expiry, 24-hour final-terms holds, and provider capacity one by default. The pre-authentication booking draft excludes free-text request details and exact addresses.
+
+The local suite currently reports 149 unit/database tests, 11 public browser tests, and 8 production-server workflow tests passing. Those results exercise PGlite and a test-only Supabase HTTP fixture. Hosted Supabase remains unconfigured and unverified; see [the current Phase 0 baseline](./PHASE-0-MARKETPLACE-BASELINE.md) and [the hosted activation runbook](./PHASE-22-HOSTED-SUPABASE.md).
+
+The location reference is already imported from OSGOF administrative boundaries distributed by OCHA HDX, with CC BY 4.0 metadata, source and normalized checksums, 37 state/FCT entries, 774 LGAs/Area Councils, and six FCT Area Councils. Current INEC public counts match. Because the selected source is valid from 2017, the next dataset refresh should reconcile names against INEC before updating the seed.

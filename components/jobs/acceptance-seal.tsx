@@ -1,13 +1,10 @@
-import { CheckCircle2, Printer, ShieldCheck } from "lucide-react";
+import { CheckCircle2, ShieldCheck } from "lucide-react";
 import { dateLabel } from "@/lib/format";
 
 interface AcceptanceSealProps {
   publicId: string;
   acceptedAt?: string;
   clientName?: string;
-  price: string;
-  currency: string;
-  deadline: string;
   providerName: string;
 }
 
@@ -15,9 +12,6 @@ export function AcceptanceSeal({
   publicId,
   acceptedAt,
   clientName,
-  price,
-  currency,
-  deadline,
   providerName,
 }: AcceptanceSealProps) {
   return (
@@ -70,7 +64,7 @@ export function AcceptanceSeal({
           <div
             className="group relative flex size-28 select-none flex-col items-center justify-center rounded-full border-2 border-dashed border-[#0B5F59]/70 bg-white p-2 text-center text-[#0B5F59] shadow-sm transition-transform duration-300 hover:rotate-0"
             style={{ transform: "rotate(-3deg)" }}
-            aria-label="Verified Acceptance Seal"
+            aria-label="Recorded Acceptance Seal"
           >
             <div className="absolute inset-1 rounded-full border border-[#0B5F59]/30 pointer-events-none" />
             <ShieldCheck className="size-5 stroke-[2] text-[#0B5F59]" />

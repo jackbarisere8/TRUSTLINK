@@ -101,7 +101,7 @@ export default async function CustomerBookingsPage({ searchParams }: PageProps) 
         </div>
         <div>
           <Link
-            href="/services"
+            href="/providers"
             className="inline-flex min-h-11 items-center justify-center rounded-md bg-teal-800 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-teal-900 focus:outline-none focus:ring-2 focus:ring-teal-600"
           >
             Find a provider
@@ -148,7 +148,7 @@ export default async function CustomerBookingsPage({ searchParams }: PageProps) 
           </h2>
           <p className="mt-2 text-sm text-surface-600 max-w-md mx-auto">
             {currentFilter === "all"
-              ? "Browse vetted providers on TrustLink and send direct booking requests for home, creative, and professional services."
+              ? "Search published provider services on TrustLink and send direct booking requests for home, creative, and professional services. Provider details are self-provided."
               : `There are currently no booking requests matching the status "${currentFilter.toLowerCase().replace("_", " ")}".`}
           </p>
           <div className="mt-6 flex justify-center gap-4">
@@ -161,7 +161,7 @@ export default async function CustomerBookingsPage({ searchParams }: PageProps) 
               </Link>
             ) : (
               <Link
-                href="/services"
+                href="/providers"
                 className="inline-flex min-h-11 items-center justify-center rounded-md bg-teal-800 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-teal-900"
               >
                 Browse providers

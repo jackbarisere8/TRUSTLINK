@@ -49,25 +49,25 @@ const STEPS = [
     title: "Client review and acceptance",
     subtitle: "Explicit agreement, timestamped and recorded",
     description:
-      "The client opens the Job Page, reviews the provider's verified identity, service scope, and terms, and explicitly accepts the agreement. Once accepted, payment status is recorded.",
+      "The client opens the Job Page, reviews the provider's self-provided details, service scope, and terms, and explicitly accepts the agreement. Once accepted, the reported payment status is recorded.",
     details: [
-      "Client enters verifiable contact information",
+      "Client enters contact information for the agreement",
       "Explicit 'I accept these terms' confirmation",
-      "Payment Recorded status logs transaction commencement",
-      "Append-only event created in the trust ledger",
+      "Payment reported status logs what the provider states",
+      "Append-only event added to the transaction history",
     ],
   },
   {
     number: "04",
     title: "Deliver, revise, and build reputation",
-    subtitle: "Proof stays attached to the job forever",
+    subtitle: "Proof stays attached to the job record",
     description:
-      "Submit deliverables, link files, or share drafts directly in the workspace. Clients can request designated revisions or approve the work. Upon approval, both parties leave mutual reviews, building your public Trust Profile.",
+      "Submit deliverables, link files, or share drafts directly in the workspace. Clients can request designated revisions or approve the work. After completion, clients may leave a rating and providers may respond, building a public profile from recorded transactions.",
     details: [
       "Structured delivery submissions with file links and notes",
       "Clear revision tracking against included rounds",
       "Dispute option if terms are violated",
-      "Mutual 1–5 ratings build your verifiable Trust Profile",
+      "Client ratings shown only when tied to a completed transaction",
     ],
   },
 ];
@@ -75,15 +75,15 @@ const STEPS = [
 const FAQS = [
   {
     q: "Does TrustLink hold my money or act as an escrow?",
-    a: "No. In V0.1, TrustLink operates strictly on a 'Payment Recorded' model. We do not hold client funds, manage internal wallets, or operate an escrow ledger. Payments are handled directly between provider and client (e.g. bank transfer), and TrustLink provides the immutable audit record of what was agreed, paid, and delivered.",
+    a: "No. In V0.1, TrustLink operates strictly on a 'Payment reported' model. We do not hold client funds, manage internal wallets, or operate an escrow ledger. Payments are handled directly between provider and client (e.g. bank transfer), and TrustLink records what participants report about the agreement, payment, and delivery.",
   },
   {
     q: "Does my client need to install an app or create an account?",
     a: "No app installation is ever required. Your client simply opens the link in their mobile browser (Chrome, Safari, etc.) to review the scope and accept the terms. They only provide basic contact information to confirm their identity.",
   },
   {
-    q: "What does 'Payment Recorded' mean on a job page?",
-    a: "It indicates that both parties acknowledge the payment has been initiated or received directly. TrustLink records this milestone with a timestamp to anchor the transaction timeline.",
+    q: "What does 'Payment reported' mean on a job page?",
+    a: "It means the provider has recorded that payment was initiated or received directly. TrustLink timestamps that report as part of the transaction history, but does not independently verify that money moved.",
   },
   {
     q: "What happens if there is a dispute during the job?",
@@ -91,7 +91,7 @@ const FAQS = [
   },
   {
     q: "How does the Trust Profile work?",
-    a: "Your Trust Profile is derived directly from verifiable completed jobs, mutual client ratings, and repeat hire metrics. It does not use opaque algorithms or fake scoring; every metric reflects real transactions completed on TrustLink.",
+    a: "Your public profile is built from completed transaction records, client ratings submitted after completion, and repeat-hire counts. It does not use opaque algorithms; a rating is displayed only when it is attached to a completed transaction. TrustLink does not independently verify the claims inside reviews.",
   },
 ];
 
@@ -111,8 +111,8 @@ export default function HowItWorksPage() {
               <em className="not-italic text-teal-400">structured transactions.</em>
             </h1>
             <p className="text-surface-300 text-lg leading-relaxed">
-              No long legal contracts. No complex apps. Just a clear, verifiable record
-              of scope, price, deadline, and proof.
+              No long legal contracts. No complex apps. Just a clear record
+              of scope, price, deadline, and reported progress.
             </p>
           </div>
         </section>

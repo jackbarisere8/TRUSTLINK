@@ -9,10 +9,11 @@
     "db:types": "node --import tsx scripts/generate-database-types.mts",
     "db:types:check": "node --import tsx scripts/generate-database-types.mts --check",
     "supabase:hosted:preflight": "node --env-file=.env.local --import tsx scripts/hosted-supabase-preflight.mts",
+    "supabase:hosted:privacy-qa": "node --conditions=react-server --env-file=.env.local --import tsx scripts/hosted-privacy-qa.mts",
     "typecheck": "npm run db:types:check && tsc --noEmit",
     "test": "node --conditions=react-server --import tsx --test tests/*.test.ts",
     "test:browser": "playwright test",
-    "test:workflow": "playwright test --config=playwright.workflow.config.ts"
+    "test:workflow": "node --import tsx scripts/run-workflow-tests.mts"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",
@@ -37,6 +38,7 @@
     "@types/react-dom": "^19.3.0",
     "eslint": "^9.39.5",
     "eslint-config-next": "^16.3.5",
+    "supabase": "^3.5.0",
     "tsx": "^4.23.15",
     "typescript": "^5.8.0"
   }

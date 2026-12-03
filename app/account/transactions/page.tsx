@@ -3,29 +3,30 @@ import { requireAccountUser } from "@/lib/auth";
 import { marketplaceDb } from "@/lib/db/marketplace";
 import { BookingService } from "@/lib/domain/bookings";
 import { dateLabel, money } from "@/lib/format";
+import { TRUST_DISCLOSURES, paymentStatusLabel } from "@/lib/trust/disclosures";
 
 export const metadata = { title: "Your transactions" };
 
 function transactionStatusBadge(status: string) {
   switch (status) {
     case "SENT":
-      return <span className="inline-flex items-center rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-semibold text-amber-800">Awaiting acceptance</span>;
+      return <span className="inline-flex items-center rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-semibold text-amber-800">{paymentStatusLabel("SENT")}</span>;
     case "ACCEPTED":
-      return <span className="inline-flex items-center rounded-full bg-blue-100 px-2.5 py-0.5 text-xs font-semibold text-blue-800">Accepted</span>;
+      return <span className="inline-flex items-center rounded-full bg-blue-100 px-2.5 py-0.5 text-xs font-semibold text-blue-800">{paymentStatusLabel("ACCEPTED")}</span>;
     case "PAYMENT_RECORDED":
-      return <span className="inline-flex items-center rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-semibold text-emerald-800">Funded / Escrow</span>;
+      return <span className="inline-flex items-center rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-semibold text-emerald-800">{paymentStatusLabel("PAYMENT_RECORDED")}</span>;
     case "IN_PROGRESS":
-      return <span className="inline-flex items-center rounded-full bg-indigo-100 px-2.5 py-0.5 text-xs font-semibold text-indigo-800">In progress</span>;
+      return <span className="inline-flex items-center rounded-full bg-indigo-100 px-2.5 py-0.5 text-xs font-semibold text-indigo-800">{paymentStatusLabel("IN_PROGRESS")}</span>;
     case "DELIVERY_SUBMITTED":
-      return <span className="inline-flex items-center rounded-full bg-purple-100 px-2.5 py-0.5 text-xs font-semibold text-purple-800">Delivered — review needed</span>;
+      return <span className="inline-flex items-center rounded-full bg-purple-100 px-2.5 py-0.5 text-xs font-semibold text-purple-800">{paymentStatusLabel("DELIVERY_SUBMITTED")}</span>;
     case "REVISION_REQUESTED":
-      return <span className="inline-flex items-center rounded-full bg-orange-100 px-2.5 py-0.5 text-xs font-semibold text-orange-800">Revision requested</span>;
+      return <span className="inline-flex items-center rounded-full bg-orange-100 px-2.5 py-0.5 text-xs font-semibold text-orange-800">{paymentStatusLabel("REVISION_REQUESTED")}</span>;
     case "COMPLETED":
-      return <span className="inline-flex items-center rounded-full bg-teal-100 px-2.5 py-0.5 text-xs font-semibold text-teal-800">Completed</span>;
+      return <span className="inline-flex items-center rounded-full bg-teal-100 px-2.5 py-0.5 text-xs font-semibold text-teal-800">{paymentStatusLabel("COMPLETED")}</span>;
     case "DISPUTED":
-      return <span className="inline-flex items-center rounded-full bg-red-100 px-2.5 py-0.5 text-xs font-semibold text-red-800">Disputed</span>;
+      return <span className="inline-flex items-center rounded-full bg-red-100 px-2.5 py-0.5 text-xs font-semibold text-red-800">{paymentStatusLabel("DISPUTED")}</span>;
     case "CANCELLED":
-      return <span className="inline-flex items-center rounded-full bg-gray-100 px-2.5 py-0.5 text-xs font-semibold text-gray-700">Cancelled</span>;
+      return <span className="inline-flex items-center rounded-full bg-gray-100 px-2.5 py-0.5 text-xs font-semibold text-gray-700">{paymentStatusLabel("CANCELLED")}</span>;
     default:
       return <span className="inline-flex items-center rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-semibold text-slate-800">{status.replaceAll("_", " ")}</span>;
   }
@@ -43,7 +44,7 @@ export default async function CustomerTransactionsPage() {
           <p className="eyebrow">Customer account / Transactions</p>
           <h1 className="interface-heading mt-2 text-[2.2rem] sm:text-[2.8rem]">Your transactions</h1>
           <p className="mt-2 text-sm text-surface-600">
-            Monitor deliverables, approved milestones, payment protection, and canonical agreements.
+            {TRUST_DISCLOSURES.paymentRecorded}
           </p>
         </div>
         <div>
@@ -64,7 +65,7 @@ export default async function CustomerTransactionsPage() {
           </p>
           <div className="mt-6 flex justify-center gap-4">
             <Link
-              href="/services"
+              href="/providers"
               className="inline-flex min-h-11 items-center justify-center rounded-md bg-teal-800 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-teal-900"
             >
               Find a provider
@@ -99,6 +100,7 @@ export default async function CustomerTransactionsPage() {
                   )}
                   {` • Amount: `}
                   <span className="font-semibold text-surface-900">{money(tx.price, tx.currency)}</span>
+                  <span className="ml-1 text-surface-500">(reported)</span>
                 </p>
 
                 <p className="text-xs text-surface-500">

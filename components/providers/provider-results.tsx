@@ -96,7 +96,7 @@ export function ProviderCard({ result }: { result: ProviderSearchResult }) {
 
         <div className="flex items-center justify-between gap-3 pt-1">
           <p className="truncate text-xs text-surface-500" title={result.providerHeadline}>
-            {result.providerHeadline || "Verified TrustLink Member"}
+            {result.providerHeadline || "TrustLink member"}
           </p>
           <Link
             href={`/p/${encodeURIComponent(result.providerUsername)}`}

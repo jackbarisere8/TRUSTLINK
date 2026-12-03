@@ -6,6 +6,7 @@ export interface EmailMessage {
   subject: string;
   text: string;
   deepLink?: string;
+  idempotencyKey?: string;
 }
 
 export interface EmailSender {
@@ -71,6 +72,7 @@ export async function processEmailDeliveries(
         to: delivery.recipientEmail,
         subject: delivery.subject,
         text: delivery.bodyText,
+        idempotencyKey: `trustlink-delivery-${delivery.id}`,
       });
 
       await repo.completeEmailDelivery(delivery.id, { success: true });

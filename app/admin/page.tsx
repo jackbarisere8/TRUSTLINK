@@ -17,15 +17,16 @@ export default async function Page() {
       : "bg-red-50 text-red-800 border-red-200";
 
   const adminSections = [
-    { title: "Providers", href: "/admin/providers", description: "Review provider listings, verify identity, suspend or reinstate providers." },
-    { title: "Customers", href: "/admin/customers", description: "Search customer accounts, verify contact info, and inspect booking histories." },
+    { title: "Providers", href: "/admin/providers", description: "Review provider listings, moderate self-provided identity details, suspend or reinstate providers." },
+    { title: "Customers", href: "/admin/customers", description: "Search customer accounts, inspect self-provided contact details, and review booking histories." },
     { title: "Bookings", href: "/admin/bookings", description: "Manage marketplace booking requests, track slot holds, and review conversions." },
-    { title: "Transactions", href: "/admin/jobs", description: "Review recorded escrow agreements, milestone completions, and signed terms." },
+    { title: "Transactions", href: "/admin/jobs", description: "Review recorded agreements, reported payment milestones, and signed terms." },
     { title: "Disputes", href: "/admin/disputes", description: "Triage active customer-provider disputes, evidence submissions, and rulings." },
     { title: "Reports & Triage", href: "/admin/reports", description: "Investigate flagged profiles, reviews, or services; apply policy actions." },
     { title: "Email & Delivery Queues", href: "/admin/queues", description: "Monitor email delivery worker status, suppressions, and dead-letter queue." },
-    { title: "Audit Trail", href: "/admin/audit", description: "Immutable log of all administrative moderation, status changes, and triage events." },
+    { title: "Audit Trail", href: "/admin/audit", description: "Append-only record of administrative moderation, status changes, privacy decisions, and triage events." },
     { title: "System Users", href: "/admin/users", description: "Direct view into auth accounts, provider profiles, and account metadata." },
+    { title: "Privacy Requests", href: "/admin/privacy", description: "Review deletion requests, approve or reject them, and execute approved account deletion with an audit trail." },
     { title: "Validation Signals", href: "/admin/validation", description: "Inspect deterministic hash verification, cryptographic trees, and public receipts." },
   ];
 

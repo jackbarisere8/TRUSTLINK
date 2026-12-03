@@ -56,6 +56,10 @@ await pg.exec(await readFile("supabase/migrations/20261015000000_customer_accoun
 await pg.exec(await readFile("supabase/migrations/20261015000001_notifications_inbox_delivery.sql","utf8"));
 await pg.exec(await readFile("supabase/migrations/20261015000002_trust_profile_reviews_integrity.sql","utf8"));
 await pg.exec(await readFile("supabase/migrations/20261016000000_admin_moderation_operations.sql","utf8"));
+await pg.exec(await readFile("supabase/migrations/20261116000000_shared_rate_limits.sql","utf8"));
+await pg.exec(await readFile("supabase/migrations/20261116000001_privacy_requests.sql","utf8"));
+await pg.exec(await readFile("supabase/migrations/20261203000000_request_bound_privacy_deletion.sql","utf8"));
+await pg.exec(await readFile("supabase/migrations/20261203000001_deferred_participant_validation.sql","utf8"));
 const discoveryProviderId="77777777-7777-4777-8777-777777777777";
 await pg.query("SELECT public.tl_enable_provider($1,$2::jsonb)",[discoveryProviderId,JSON.stringify({businessName:"Discovery Studio",headline:"Websites for growing Nigerian businesses",bio:"A Lagos-based digital studio.",serviceArea:"Ikeja, Lagos"})]);
 await pg.query("UPDATE public.profiles SET username='discovery-studio' WHERE user_id=$1",[discoveryProviderId]);
@@ -63,11 +67,11 @@ const discoveryService=(await pg.query<{value:{id:string}}>("SELECT public.tl_up
 await pg.query("SELECT public.tl_replace_provider_availability($1,$2::jsonb)",[discoveryProviderId,JSON.stringify([{providerServiceId:discoveryService,dayOfWeek:1,localStart:"09:00",localEnd:"17:00",timezone:"Africa/Lagos"}])]);
 await pg.query("SELECT public.tl_set_provider_publication($1,true)",[discoveryProviderId]);
 await pg.query("SELECT public.tl_set_provider_service_origin($1,$2,$3,$4)",[discoveryProviderId,discoveryService,6.6018,3.3515]);
-function authUser(u:FixtureUser) {return {id:u.id,email:u.email,aud:"authenticated",role:"authenticated",app_metadata:{role:u.role},user_metadata:{display_name:u.name,role:u.userMetadataRole},created_at:new Date().toISOString()};}
+function authUser(u:FixtureUser) {return {id:u.id,email:u.email,aud:"authenticated",role:"authenticated",app_metadata:{role:u.role},user_metadata:{display_name:u.name,role:u.userMetadataRole},factors:u.role==="ADMIN"?[{id:"fixture-totp-factor",friendly_name:"Fixture authenticator",factor_type:"totp",status:"verified",created_at:new Date().toISOString(),updated_at:new Date().toISOString()}]:[],created_at:new Date().toISOString()};}
 function session(u:FixtureUser) {
  const encode=(v:unknown)=>Buffer.from(JSON.stringify(v)).toString("base64url");
  const now=Math.floor(Date.now()/1000);
- const token=encode({alg:"HS256",typ:"JWT"})+"."+encode({sub:u.id,exp:now+3600,iat:now,aud:"authenticated",role:"authenticated"})+".fixture-not-a-real-signature";
+ const token=encode({alg:"HS256",typ:"JWT"})+"."+encode({sub:u.id,exp:now+3600,iat:now,aud:"authenticated",role:"authenticated",aal:u.role==="ADMIN"?"aal2":"aal1",amr:[{method:"password",timestamp:now},...(u.role==="ADMIN"?[{method:"totp",timestamp:now}]:[])]})+".fixture-not-a-real-signature";
  sessions.set(token,u);
  return {access_token:token,refresh_token:"fixture-refresh-"+u.id,token_type:"bearer",expires_in:3600,expires_at:now+3600,user:authUser(u)};
 }
@@ -127,7 +131,8 @@ const server=http.createServer(async(req,res)=>{
   if(url.pathname.startsWith("/rest/v1/rpc/")){
     const name=url.pathname.split("/").at(-1),input=json();
     let result;
-    if(name==="tl_read_job")result=await pg.query("SELECT public.tl_read_job($1,$2) AS value",[input.p_id,input.p_public]);
+    if(name==="tl_consume_rate_limit")result=await pg.query("SELECT public.tl_consume_rate_limit($1,$2,$3) AS value",[input.p_key,input.p_limit,input.p_window_ms]);
+    else if(name==="tl_read_job")result=await pg.query("SELECT public.tl_read_job($1,$2) AS value",[input.p_id,input.p_public]);
     else if(name==="tl_commit_job")result=await pg.query("SELECT public.tl_commit_job($1,$2) AS value",[JSON.stringify(input.p_record),input.p_expected_version]);
     else if(name==="tl_update_profile")result=await pg.query("SELECT public.tl_update_profile($1,$2) AS value",[input.p_user_id,input.p_input]);
     else if(name==="tl_update_account_profile")result=await pg.query("SELECT public.tl_update_account_profile($1,$2) AS value",[input.p_user_id,input.p_input]);
@@ -162,6 +167,7 @@ const server=http.createServer(async(req,res)=>{
     else if(name==="tl_claim_pending_email_deliveries")result=await pg.query("SELECT public.tl_claim_pending_email_deliveries($1) AS value",[input.p_batch_size]);
     else if(name==="tl_complete_email_delivery")result=await pg.query("SELECT public.tl_complete_email_delivery($1,$2,$3) AS value",[input.p_delivery_id,input.p_success,input.p_error||null]);
     else if(name==="tl_get_delivery_observability")result=await pg.query("SELECT public.tl_get_delivery_observability() AS value");
+    else if(name==="tl_get_system_health")result=await pg.query("SELECT public.tl_get_system_health() AS value");
     else if(name==="tl_get_provider_trust_metrics")result=await pg.query("SELECT public.tl_get_provider_trust_metrics($1) AS value",[input.p_provider_id]);
     else if(name==="tl_respond_to_review")result=await pg.query("SELECT public.tl_respond_to_review($1,$2,$3) AS value",[input.p_provider_id,input.p_review_id,input.p_response]);
     else if(name==="tl_report_marketplace_content")result=await pg.query("SELECT public.tl_report_marketplace_content($1,$2,$3,$4,$5) AS value",[input.p_reporter_user_id||null,input.p_target_type,input.p_target_id,input.p_reason,input.p_details||null]);

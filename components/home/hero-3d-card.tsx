@@ -77,7 +77,7 @@ export function Hero3DCard({ job }: Hero3DCardProps) {
       {/* 3D Physical Card Stage */}
       <div
         ref={cardRef}
-        className="relative preserve-3d w-[370px] sm:w-[410px] rounded-2xl p-7 transition-all duration-200 ease-out"
+        className="relative preserve-3d w-[370px] max-w-[calc(100vw-2.5rem)] sm:w-[410px] sm:max-w-none rounded-2xl p-7 transition-all duration-200 ease-out"
         style={{
           transform: `rotateX(${rotation.x}deg) rotateY(${rotation.y}deg)`,
           boxShadow: isHovered
@@ -92,7 +92,7 @@ export function Hero3DCard({ job }: Hero3DCardProps) {
 
           {/* Microprint security border line */}
           <div className="absolute top-2 left-4 right-4 text-[7px] font-mono tracking-widest text-slate-300 uppercase overflow-hidden whitespace-nowrap opacity-60 select-none">
-            TRUSTLINK ENCRYPTED RECORD • NON-CUSTODIAL REPUTATION • REF: TL-REC-2026-LAGOS • SECURE MILESTONE PASSBOOK
+            TRUSTLINK SAMPLE RECORD • NON-CUSTODIAL • ILLUSTRATIVE CONTENT • REF: TL-REC-2026-LAGOS • NOT A LIVE AGREEMENT
           </div>
 
           {/* Dynamic Specular Glare Reflection */}
@@ -125,7 +125,7 @@ export function Hero3DCard({ job }: Hero3DCardProps) {
               </div>
               <span
                 className="absolute -bottom-1 -right-1 w-4 h-4 bg-teal-500 border-2 border-white rounded-full flex items-center justify-center text-[8px] text-white font-black"
-                title="Verified Nigerian Provider"
+                title="Illustrative record — not a verified provider"
               >
                 ✓
               </span>
@@ -133,8 +133,8 @@ export function Hero3DCard({ job }: Hero3DCardProps) {
             <div>
               <div className="flex items-center gap-1.5">
                 <p className="text-sm font-bold text-navy-900">{job.provider}</p>
-                <span className="text-[9px] px-1.5 py-0.5 rounded bg-teal-50 text-teal-700 border border-teal-200 font-semibold">
-                  Verified
+                <span className="text-[9px] px-1.5 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200 font-semibold">
+                  Example
                 </span>
               </div>
               <p className="text-xs text-surface-500">
@@ -190,7 +190,7 @@ export function Hero3DCard({ job }: Hero3DCardProps) {
               <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-success-DEFAULT" />
             </span>
             <span className="text-xs font-semibold tracking-tight text-navy-900">
-              Payment Confirmed
+              Payment reported
             </span>
           </div>
 
@@ -205,7 +205,7 @@ export function Hero3DCard({ job }: Hero3DCardProps) {
 
         {/* ── Layer 4 (+45px Floating Badges) ── */}
         <div
-          className="absolute -top-3.5 -right-4 translate-z-40 bg-navy-950 border border-teal-500/40 text-teal-300 px-3 py-1 rounded-full text-[11px] font-mono font-medium shadow-card-lg flex items-center gap-1.5"
+          className="absolute -top-3.5 -right-2 sm:-right-4 translate-z-40 bg-navy-950 border border-teal-500/40 text-teal-300 px-3 py-1 rounded-full text-[11px] font-mono font-medium shadow-card-lg flex items-center gap-1.5"
           style={{ transform: "translateZ(40px) rotate(2deg)" }}
         >
           <span className="w-1.5 h-1.5 rounded-full bg-teal-400 animate-pulse" />
@@ -213,7 +213,7 @@ export function Hero3DCard({ job }: Hero3DCardProps) {
         </div>
 
         <div
-          className="absolute -bottom-3 -left-4 translate-z-30 bg-white border border-surface-300 text-navy-900 px-3 py-1 rounded-full text-[11px] font-semibold shadow-card-md flex items-center gap-1.5"
+          className="absolute -bottom-3 -left-2 sm:-left-4 translate-z-30 bg-white border border-surface-300 text-navy-900 px-3 py-1 rounded-full text-[11px] font-semibold shadow-card-md flex items-center gap-1.5"
           style={{ transform: "translateZ(35px) rotate(-1deg)" }}
         >
           <span className="text-teal-600">🛡</span>

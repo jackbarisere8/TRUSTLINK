@@ -16,7 +16,7 @@ export async function POST(request: Request, context: { params: Promise<{ public
       recordOperationalEvent({ event: "capability.exchange", outcome: "rejected" });
       return Response.json({ error: "Invalid request origin." }, { status: 403 });
     }
-    const limit = consumeRateLimits([
+    const limit = await consumeRateLimits([
       { scope: "capability.exchange.address", identifier: clientAddressFromHeaders(request.headers), policy: rateLimitPolicies.capabilityAddress },
       { scope: "capability.exchange.record", identifier: publicId, policy: rateLimitPolicies.capabilityRecord },
     ]);

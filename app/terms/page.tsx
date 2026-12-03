@@ -34,11 +34,11 @@ export default function TermsPage() {
             <section className="space-y-2 bg-teal-50 p-4 rounded-lg border border-teal-200 text-teal-900">
               <h2 className="text-base font-bold text-teal-950">2. Payment & Custody Boundary (Strict Policy)</h2>
               <p>
-                TrustLink operates on a <strong>Payment Recorded</strong> model. TrustLink is <strong>not a bank</strong>,
-                <strong>not an escrow agent</strong>, and does <strong>not take custody of customer funds</strong>.
+                TrustLink operates on a <strong>Payment reported</strong> model. TrustLink is <strong>not a bank</strong>,
+                <strong>not an escrow agent</strong>, and <strong>does not take custody of customer funds</strong>.
                 All monetary transfers occur directly between the service provider and the client via their chosen
-                financial institutions. Marking a transaction as &quot;Payment Recorded&quot; represents a provider declaration
-                that a payment has taken place; it does not imply that TrustLink holds or guarantees those funds.
+                financial institutions. Marking a transaction as &quot;Payment reported&quot; represents a provider declaration
+                that a payment has taken place; it does not imply that TrustLink holds, verifies, or guarantees those funds.
               </p>
             </section>
 
@@ -47,7 +47,7 @@ export default function TermsPage() {
               <p>
                 When a provider creates a Job on TrustLink and a client explicitly accepts it, the recorded terms
                 (scope, price, deadline, revisions, and cancellation terms) constitute the reference record between
-                the parties. Delivery files, revision requests, and timestamped events form an immutable audit trail
+                the parties. Delivery files, revision requests, and timestamped events form an audit trail
                 attached to that transaction.
               </p>
             </section>

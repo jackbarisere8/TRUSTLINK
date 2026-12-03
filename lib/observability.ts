@@ -9,12 +9,20 @@ export interface OperationalEvent {
     | "auth.recovery.request"
     | "auth.recovery.complete"
     | "auth.confirm"
+    | "auth.mfa.enroll"
+    | "auth.mfa.verify"
+    | "auth.mfa.disable"
     | "capability.exchange"
     | "transaction.create"
     | "transaction.accept"
     | "transaction.command"
     | "evidence.upload"
     | "evidence.delete"
+    | "operations.cron"
+    | "privacy.export"
+    | "privacy.deletion.request"
+    | "privacy.deletion.review"
+    | "privacy.deletion.execute"
     | "request.error";
   outcome: OperationalOutcome;
   operation?: string;

@@ -1,6 +1,6 @@
 import type { JobStatus } from "@/lib/db/types";
 import type { TrustEventType } from "@/lib/trust-events";
-import { Check, Circle } from "lucide-react";
+import { Check } from "lucide-react";
 import { dateLabel } from "@/lib/format";
 
 interface EventItem {
@@ -38,14 +38,6 @@ export function LifecycleRail({ status, events = [], isClient = false }: Lifecyc
   const isAcceptedOrLater = [
     "ACCEPTED",
     "PAYMENT_RECORDED",
-    "IN_PROGRESS",
-    "REVISION_REQUESTED",
-    "DELIVERY_SUBMITTED",
-    "APPROVED",
-    "COMPLETED",
-  ].includes(status);
-
-  const isInProgressOrLater = [
     "IN_PROGRESS",
     "REVISION_REQUESTED",
     "DELIVERY_SUBMITTED",
@@ -107,7 +99,7 @@ export function LifecycleRail({ status, events = [], isClient = false }: Lifecyc
       isComplete: isCompleted,
       isCurrent: isCompleted,
       date: completedEvent ? dateLabel(completedEvent.occurredAt) : undefined,
-      nextHelp: "Transaction completed with verified record history.",
+      nextHelp: "Transaction completed with recorded history.",
     },
   ];
 

@@ -4,6 +4,7 @@ import { redirect, notFound } from "next/navigation";
 import { db } from "@/lib/db";
 import { getAuthProvider } from "./provider";
 import { resolveUserSession } from "./session";
+import { adminMfaGap } from "./mfa";
 export type { UserSession } from "./session";
 export { resolveUserSession } from "./session";
 export const getCurrentUser = cache(() => resolveUserSession(getAuthProvider(), db));
@@ -25,5 +26,10 @@ export async function requireAccountUser() {
 export async function requireAdmin() {
   const user = await requireUser();
   if (user.role !== "ADMIN") notFound();
+  const mfa = await getAuthProvider().mfaState();
+  const gap = adminMfaGap(mfa);
+  if (gap) {
+    redirect(`/mfa?reason=${gap}&returnTo=%2Fadmin`);
+  }
   return user;
 }

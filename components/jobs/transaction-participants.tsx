@@ -1,6 +1,6 @@
 import type { ParticipantDetailStatus } from "@/lib/db/types";
 import type { TransactionParticipant } from "@/lib/domain/jobs";
-import { UserCheck, Building, Mail, Phone } from "lucide-react";
+import { UserCheck, Mail, Phone } from "lucide-react";
 
 function statusLabel(participant: TransactionParticipant) {
   const labels: Record<ParticipantDetailStatus, string> = {

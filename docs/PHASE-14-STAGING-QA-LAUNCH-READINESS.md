@@ -88,16 +88,18 @@ In accordance with Phase 14 gate requirements, all system capabilities are class
 
 | Subsystem / Capability | Truthful Status Label | Verification Evidence |
 |---|---|---|
-| **Direct Transaction Engine** | **Locally tested** | 100% test coverage across creation, acceptance, payment, delivery, revisions, completion, and reviews. |
+| **Direct Transaction Engine** | **Locally tested** | Automated coverage across creation, acceptance, payment, delivery, revisions, completion, and reviews; not a claim of 100% branch coverage. |
 | **Marketplace Booking & Conversion** | **Locally tested** | Verified through unit tests, state machine tests, and full browser integration tests. |
 | **Truth Profile & Review Integrity** | **Locally tested** | Calculation engine tested; zero fake ratings enforced; truthful `"Rating: —"` verified. |
 | **Notification Inbox & Worker** | **Locally tested** | Unified in-app inbox and retry worker tested with preference suppression matrix. |
-| **Admin Moderation & Abuse Throttles** | **Locally tested** | Provider/service suspension, report triage, rate limiters, and audit logs verified. |
+| **Admin Moderation & Abuse Throttles** | **Locally tested** | Provider/service suspension, report triage, shared rate-limit RPC, and audit logs verified. Administrator access also requires TOTP and AAL2 in the local contract tests. |
 | **Accessibility & Responsive Layout** | **Locally tested** | Verified across viewports (375px to 1920px); native dialogs with focus restoration. |
 | **SEO, Robots & Dynamic Sitemap** | **Locally tested** | `sitemap.xml` and `robots.txt` dynamic generation verified with truthful Schema.org JSON-LD. |
-| **Database Schema (28 Migrations)** | **Locally tested** | Complete 28-migration sequence verified in PostgreSQL engine (`PGlite`). |
-| **Hosted Supabase Staging Environment** | **Hosted staging tested** | Hosted migration manifest validated; preflight checks staged for production credentials. |
-| **Production Credentials & Secrets** | **Production configured** | Secrets structure and isolated service keys defined for deployment. |
+| **Database Schema (30 Migrations)** | **Locally tested** | Complete 30-migration sequence verified in PostgreSQL engine (`PGlite`). |
+| **Privacy Export & Deletion Workflow** | **Locally tested** | Schema, same-origin checks, service-role-only RPCs, atomic review/claim/finish, and request retention after auth deletion verified. Hosted execution not yet run. |
+| **Scheduled Operations & Email** | **Locally tested** | Booking expiry, Resend sender, idempotency keys, cron authorization, and rate-limit purge covered by source tests. No production Resend or Vercel Cron run has been observed. |
+| **Hosted Supabase Staging Environment** | **Not yet validated** | thirty-migration manifest and read-only preflight are ready, but no staging credentials or hosted run exist. |
+| **Production Credentials & Secrets** | **Not configured** | Variable names and server-only boundaries are documented; no production secrets are present in this workspace. |
 | **External Security & Payment Gateway** | **Not yet validated** | External payment provider integration and 3rd-party penetration testing reserved for controlled pilot. |
 
 > [!NOTE]
@@ -109,16 +111,19 @@ In accordance with Phase 14 gate requirements, all system capabilities are class
 
 Before admitting the first cohort of controlled live users:
 
-- [x] All 28 PostgreSQL database migrations applied cleanly in sequence.
+- [x] All 30 PostgreSQL database migrations applied cleanly in sequence against the local PGlite verifier.
 - [x] Security headers active: `frame-ancestors 'none'`, `object-src 'none'`, `x-content-type-options: nosniff`.
 - [x] Dynamic `sitemap.xml` and `robots.txt` protecting admin and private workspaces.
 - [x] Schema.org structured data strictly omits `aggregateRating` when review count is zero.
 - [x] Responsive layout verified across all viewports (`375, 390, 414, 430, 768, 1024, 1280, 1440, 1920`).
 - [x] Admin audit logging active for provider moderation, service actions, and report resolution.
-- [x] Automated test suite: **130 unit, integration, and RPC tests passing**.
+- [x] Automated test suite: **149 local unit, integration, migration, and RPC tests passing** (`npm test`).
+- [x] Public browser suite: **11 Playwright tests passing** against a dedicated local server (`npm run test:browser`).
+- [x] Supabase adapter workflow: **8 Playwright tests passing** against the local PGlite fixture (`npm run test:workflow`), including shared rate limiting and an AAL2 administrator session. This is not hosted Supabase evidence.
 - [x] Typecheck: **0 TypeScript errors** (`npm run typecheck`).
 - [x] Linter: **0 ESLint warnings/errors** (`npm run lint`).
 - [x] Production build: **Turbopack compilation clean** (`npm run build`).
-- [ ] Connect production Supabase project via `supabase:hosted:preflight` with live environment credentials.
+- [x] Local coverage for shared rate limits, administrator MFA, privacy export/deletion, sourced opportunities, and the Skill Passport. These remain local results, not hosted staging evidence.
+- [ ] Connect a dedicated staging Supabase project and run `supabase:hosted:preflight` with real staging credentials.
 - [ ] Monitor initial controlled cohort using `/admin/queues` and `/admin/audit`.
 

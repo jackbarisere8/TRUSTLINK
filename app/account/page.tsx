@@ -108,9 +108,9 @@ export default async function AccountPage() {
         {bookings.length === 0 ? (
           <div className="rounded-lg border border-dashed border-[#dbe2e3] bg-surface-50 p-8 text-center">
             <p className="text-sm text-surface-600">No booking requests placed yet.</p>
-            <p className="mt-1 text-xs text-surface-500">Explore vetted providers across Nigeria to request services directly.</p>
+            <p className="mt-1 text-xs text-surface-500">Search published provider services across Nigeria and request work directly. Provider details are self-provided.</p>
             <Link
-              href="/services"
+              href="/providers"
               className="mt-4 inline-flex min-h-11 items-center justify-center rounded-md bg-teal-800 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-teal-900 focus:outline-none focus:ring-2 focus:ring-teal-600"
             >
               Find a provider

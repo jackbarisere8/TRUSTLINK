@@ -6,7 +6,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { ApprenticeshipBridge } from "@/components/explore/apprenticeship-bridge";
-import { Clock, Wrench, CheckCircle2, ArrowRight, FileText, Sparkles, ChevronRight, X } from "lucide-react";
+import { Clock, CheckCircle2, ArrowRight, FileText } from "lucide-react";
 
 interface PracticeBlueprint {
   id: string;

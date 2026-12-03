@@ -12,13 +12,30 @@ import {
 } from "../lib/auth/schemas";
 import { resolveApplicationOrigin } from "../lib/auth/redirects";
 import { resolveUserSession } from "../lib/auth/session";
+import { adminMfaGap } from "../lib/auth/mfa";
 import { unconfiguredAuthProvider, type AuthProvider } from "../lib/auth/contracts";
 import type { Repository } from "../lib/db/repository";
+
+test("admin access requires an enrolled authenticator and an AAL2 session", () => {
+  assert.equal(adminMfaGap({ currentLevel: "aal1", nextLevel: "aal1", factors: [] }), "enroll");
+  assert.equal(adminMfaGap({
+    currentLevel: "aal1",
+    nextLevel: "aal2",
+    factors: [{ id: "factor-1", friendlyName: "TrustLink Authenticator", factorType: "totp", status: "verified" }],
+  }), "verify");
+  assert.equal(adminMfaGap({
+    currentLevel: "aal2",
+    nextLevel: "aal2",
+    factors: [{ id: "factor-1", friendlyName: "TrustLink Authenticator", factorType: "totp", status: "verified" }],
+  }), null);
+});
 
 test("authentication is explicitly unconfigured locally and validates Supabase endpoints", () => {
   assert.deepEqual(resolveAuthConfiguration({ TRUSTLINK_STORAGE: "local", NEXT_PUBLIC_SUPABASE_URL: "https://ignored.example", NEXT_PUBLIC_SUPABASE_ANON_KEY: "ignored" }), { mode: "unconfigured" });
   assert.deepEqual(resolveAuthConfiguration({}), { mode: "unconfigured" });
   assert.deepEqual(resolveAuthConfiguration({ TRUSTLINK_STORAGE: "supabase", NEXT_PUBLIC_SUPABASE_URL: "https://project.supabase.co", NEXT_PUBLIC_SUPABASE_ANON_KEY: "public-key" }), { mode: "supabase", url: "https://project.supabase.co", anonKey: "public-key" });
+  assert.deepEqual(resolveAuthConfiguration({ TRUSTLINK_STORAGE: "supabase", NEXT_PUBLIC_SUPABASE_URL: "https://project.supabase.co", NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "public-key" }), { mode: "supabase", url: "https://project.supabase.co", anonKey: "public-key" });
+  assert.throws(() => resolveAuthConfiguration({ TRUSTLINK_STORAGE: "supabase", NEXT_PUBLIC_SUPABASE_URL: "https://project.supabase.co", NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "first", NEXT_PUBLIC_SUPABASE_ANON_KEY: "second" }), /ambiguous/);
   assert.equal(resolveAuthConfiguration({ TRUSTLINK_STORAGE: "supabase", NEXT_PUBLIC_SUPABASE_URL: "http://127.0.0.1:54329", NEXT_PUBLIC_SUPABASE_ANON_KEY: "test-only" }).mode, "supabase");
   assert.throws(() => resolveAuthConfiguration({ TRUSTLINK_STORAGE: "supabase" }), /incomplete/);
   assert.throws(() => resolveAuthConfiguration({ TRUSTLINK_STORAGE: "supabase", NEXT_PUBLIC_SUPABASE_URL: "not a url", NEXT_PUBLIC_SUPABASE_ANON_KEY: "public-key" }), /invalid/);

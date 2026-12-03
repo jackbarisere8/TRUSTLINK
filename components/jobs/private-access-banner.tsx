@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ShieldCheck, LogOut, Eye, Lock } from "lucide-react";
+import { LogOut, Eye, Lock } from "lucide-react";
 import { dateLabel } from "@/lib/format";
 
 interface PrivateAccessBannerProps {

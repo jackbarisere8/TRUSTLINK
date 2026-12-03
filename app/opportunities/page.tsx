@@ -6,8 +6,8 @@ import { EcosystemSubnav } from "@/components/explore/ecosystem-subnav";
 import { AntigravityCanvas } from "@/components/ui/antigravity-canvas";
 
 export const metadata = {
-  title: "Apprenticeships & Opportunities - TrustLink",
-  description: "Explore vocational apprenticeships, SIWES placements, TVET training, and supervised gigs with strict provenance across Nigeria.",
+  title: "Opportunity Sources & Examples - TrustLink",
+  description: "Find official Nigerian job, SIWES, TVET, and youth employment portals, with clearly labelled format examples that are not live vacancies.",
   alternates: {
     canonical: "/opportunities",
   },
@@ -25,11 +25,11 @@ export default function Page() {
           <div className="shell relative z-10">
             <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-teal-500/30 bg-white/80 px-3.5 py-1 text-xs font-semibold text-teal-800 backdrop-blur-sm shadow-sm">
               <span className="h-1.5 w-1.5 rounded-full bg-teal-500 animate-pulse" />
-              <span>Apprenticeship &amp; Opportunity Ledger</span>
+              <span>Opportunity sources &amp; format examples</span>
             </div>
-            <h1 className="text-3xl font-semibold text-navy-900 sm:text-4xl lg:text-5xl">Apprenticeships &amp; Gigs</h1>
+            <h1 className="text-3xl font-semibold text-navy-900 sm:text-4xl lg:text-5xl">Find the source, not a middleman</h1>
             <p className="mt-3.5 max-w-2xl text-base text-surface-700 sm:text-lg">
-              Explore supervised vocational apprenticeships, SIWES industrial placements, and trade opportunities across Nigeria with explicit provenance and deadline tracking.
+              Go directly to official Nigerian job, SIWES, TVET, and youth employment portals. The example cards on this page show how TrustLink could describe a listing; they are not live vacancies, placements, or applications.
             </p>
           </div>
         </header>

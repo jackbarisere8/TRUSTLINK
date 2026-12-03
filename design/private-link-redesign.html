@@ -1,0 +1,915 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Audit workflow website — Private agreement · TrustLink</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="private-link-redesign.css" />
+  </head>
+  <body data-view="client" data-state="awaiting">
+    <svg class="svg-defs" aria-hidden="true">
+      <defs>
+        <symbol id="i-lock" viewBox="0 0 24 24">
+          <rect x="4.5" y="10.5" width="15" height="10" rx="2.2" />
+          <path d="M8 10.5V7.8a4 4 0 0 1 8 0v2.7" />
+          <path d="M12 14.6v2.1" />
+        </symbol>
+        <symbol id="i-arrow" viewBox="0 0 24 24">
+          <path d="M5 12h13" />
+          <path d="M13 7l5 5-5 5" />
+        </symbol>
+        <symbol id="i-check" viewBox="0 0 24 24">
+          <path d="M5 12.5l4.2 4.2L19 7" />
+        </symbol>
+        <symbol id="i-calendar" viewBox="0 0 24 24">
+          <rect x="4" y="5.5" width="16" height="14" rx="2" />
+          <path d="M8 3.5v4M16 3.5v4M4 10h16" />
+        </symbol>
+        <symbol id="i-refresh" viewBox="0 0 24 24">
+          <path d="M20 11a8 8 0 1 0-2.3 6" />
+          <path d="M20 5.5V11h-5.5" />
+        </symbol>
+        <symbol id="i-file" viewBox="0 0 24 24">
+          <path d="M6.5 3.5h7l4.5 4.5v12.5h-11.5z" />
+          <path d="M13.5 3.5V8H18" />
+          <path d="M9 12.5h6M9 16h4" />
+        </symbol>
+        <symbol id="i-box" viewBox="0 0 24 24">
+          <path d="M4 8.5l8-4 8 4v8l-8 4-8-4z" />
+          <path d="M4 8.5l8 4 8-4M12 12.5v8" />
+        </symbol>
+        <symbol id="i-copy" viewBox="0 0 24 24">
+          <rect x="8" y="8" width="11" height="12" rx="1.8" />
+          <path d="M16 8V6.2A1.7 1.7 0 0 0 14.3 4.5H6.2A1.7 1.7 0 0 0 4.5 6.2v9.1A1.7 1.7 0 0 0 6.2 17H8" />
+        </symbol>
+        <symbol id="i-printer" viewBox="0 0 24 24">
+          <path d="M7 9V4h10v5" />
+          <rect x="4" y="9" width="16" height="8" rx="1.6" />
+          <path d="M7 14h10v6H7zM17 12h.01" />
+        </symbol>
+        <symbol id="i-clock" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="8" />
+          <path d="M12 7.5V12l3 2" />
+        </symbol>
+        <symbol id="i-shield" viewBox="0 0 24 24">
+          <path d="M12 3.5l7 2.6v5.4c0 4.3-2.8 7.5-7 9-4.2-1.5-7-4.7-7-9V6.1z" />
+          <path d="M9.2 12l2 2 3.7-4" />
+        </symbol>
+        <symbol id="i-alert" viewBox="0 0 24 24">
+          <path d="M12 4l8.5 15h-17z" />
+          <path d="M12 9.5v4.2M12 16.7h.01" />
+        </symbol>
+        <symbol id="i-x" viewBox="0 0 24 24">
+          <path d="M6 6l12 12M18 6L6 18" />
+        </symbol>
+        <symbol id="i-pen" viewBox="0 0 24 24">
+          <path d="M4.5 19.5l4.2-1 9.8-9.8-3.2-3.2-9.8 9.8z" />
+          <path d="M13.8 7l3.2 3.2M4.5 19.5l1-4.2" />
+        </symbol>
+        <symbol id="i-book" viewBox="0 0 24 24">
+          <path d="M4.5 5.5A2.5 2.5 0 0 1 7 3h12.5v16H7a2.5 2.5 0 0 0-2.5 2.5z" />
+          <path d="M4.5 5.5v16M8 7h8" />
+        </symbol>
+        <symbol id="i-link" viewBox="0 0 24 24">
+          <path d="M9.8 14.2l4.4-4.4" />
+          <path d="M7.6 16.4l-1 1a3.5 3.5 0 0 1-5-5l3.1-3.1a3.5 3.5 0 0 1 5 0" />
+          <path d="M16.4 7.6l1-1a3.5 3.5 0 0 1 5 5l-3.1 3.1a3.5 3.5 0 0 1-5 0" />
+        </symbol>
+        <symbol id="i-eye" viewBox="0 0 24 24">
+          <path d="M3.5 12s3.1-6 8.5-6 8.5 6 8.5 6-3.1 6-8.5 6-8.5-6-8.5-6z" />
+          <circle cx="12" cy="12" r="2.6" />
+        </symbol>
+      </defs>
+    </svg>
+
+    <a class="skip" href="#agreement">Skip to the agreement</a>
+
+    <!-- Prototype harness. Not part of the product surface. -->
+    <div class="proto">
+      <div class="inner">
+        <span class="proto-label">Preview</span>
+        <div class="seg" role="group" aria-label="Preview as">
+          <button type="button" data-view-btn="client" aria-pressed="true">Client</button>
+          <button type="button" data-view-btn="provider" aria-pressed="false">Provider</button>
+        </div>
+        <div class="seg" role="group" aria-label="Agreement state">
+          <button type="button" data-state-btn="awaiting" aria-pressed="true">Awaiting</button>
+          <button type="button" data-state-btn="accepted" aria-pressed="false">Accepted</button>
+          <button type="button" data-state-btn="expired" aria-pressed="false">Expired</button>
+        </div>
+        <span class="proto-note">Static design exploration · 1280 / 390</span>
+      </div>
+    </div>
+
+    <header class="site-head">
+      <div class="shell inner">
+        <a class="brand" href="#" aria-label="TrustLink home">
+          <span class="brand-mark"><img src="../app/icon.png" alt="" /></span>
+          <span class="brand-name">TrustLink<span class="brand-dot">.</span></span>
+        </a>
+        <div class="head-right">
+          <span class="private-pill">
+            <svg class="icon" aria-hidden="true"><use href="#i-lock"></use></svg>
+            Private link
+            <span class="divider" aria-hidden="true"></span>
+            <span class="expiry">Expires 29 Oct</span>
+          </span>
+          <a class="head-link" href="#">How it works</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="active-view">
+      <div class="shell layout">
+        <section class="intro" aria-labelledby="job-title">
+          <div class="private-row">
+            <span class="private-badge">
+              <svg class="icon" aria-hidden="true"><use href="#i-lock"></use></svg>
+              Private agreement
+            </span>
+            <span class="private-dot" aria-hidden="true"></span>
+            <span class="client-only">Prepared for you by Ada Provider</span>
+            <span class="provider-only">Prepared by you for Chidi Okonkwo</span>
+            <span class="private-dot" aria-hidden="true"></span>
+            <time datetime="2026-10-14">14 Oct 2026</time>
+          </div>
+
+          <div class="byline">
+            <span class="avatar" aria-hidden="true">AP</span>
+            <span class="client-only"><strong>Ada Provider</strong> prepared this for <strong>Chidi Okonkwo</strong></span>
+            <span class="provider-only">You prepared this for <strong>Chidi Okonkwo</strong></span>
+          </div>
+
+          <h1 id="job-title">Audit workflow website</h1>
+
+          <p class="lede client-only">
+            Two pages that explain the audit workflow clearly — and make it easy
+            for the right people to start a conversation.
+          </p>
+          <p class="lede provider-only">
+            Chidi can read the full agreement without an account. When they accept,
+            their name and the date are added to the record.
+          </p>
+        </section>
+
+        <div class="note">
+          <div class="note-label client-only">
+            <svg class="icon" aria-hidden="true"><use href="#i-pen"></use></svg>
+            A note from Ada
+          </div>
+          <div class="note-label provider-only">
+            <svg class="icon" aria-hidden="true"><use href="#i-eye"></use></svg>
+            The note Chidi sees
+          </div>
+          <p>
+            “I’ve kept this to two pages and one revision so the scope stays
+            honest. If something here doesn’t match what you have in mind, tell
+            me — it’s easier to fix now than mid-build.”
+          </p>
+          <div class="note-meta client-only">
+            <svg class="icon" aria-hidden="true"><use href="#i-clock"></use></svg>
+            Ada Provider · included with the agreement
+          </div>
+          <div class="note-meta provider-only">
+            <svg class="icon" aria-hidden="true"><use href="#i-clock"></use></svg>
+            Shown to Chidi on this page · not a message
+          </div>
+        </div>
+
+        <ol class="progress" aria-label="Agreement progress">
+          <li class="progress-step step-prepared done">
+            <span class="dot"><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg></span>
+            <span class="label">Prepared</span>
+            <span class="when">14 Oct</span>
+          </li>
+          <li class="progress-step step-shared done">
+            <span class="dot"><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg></span>
+            <span class="label">Shared</span>
+            <span class="when">14 Oct</span>
+          </li>
+          <li class="progress-step step-decision current">
+            <span class="dot"><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg></span>
+            <span class="label">
+              <span class="client-only awaiting-only">Your decision</span>
+              <span class="client-only accepted-only">Accepted</span>
+              <span class="provider-only awaiting-only">Chidi’s decision</span>
+              <span class="provider-only accepted-only">Chidi accepted</span>
+            </span>
+            <span class="when">
+              <span class="awaiting-only">Now</span>
+              <span class="accepted-only">22 Oct</span>
+            </span>
+          </li>
+          <li class="progress-step step-work">
+            <span class="dot"><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg></span>
+            <span class="label">In progress</span>
+            <span class="when">After acceptance</span>
+          </li>
+          <li class="progress-step step-delivery">
+            <span class="dot"><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg></span>
+            <span class="label">Delivered</span>
+            <span class="when">18 Nov</span>
+          </li>
+        </ol>
+
+        <aside class="rail" aria-label="Agreement summary">
+          <div class="summary-card">
+            <div class="summary-top">
+              <span class="summary-label">Agreement summary</span>
+              <span class="chip chip-amber awaiting-only client-only">Awaiting you</span>
+              <span class="chip chip-amber awaiting-only provider-only">Awaiting Chidi</span>
+              <span class="chip chip-teal accepted-only">Accepted</span>
+            </div>
+
+            <div class="accepted-note accepted-only">
+              <svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg>
+              <span class="client-only">
+                <strong>Accepted 22 Oct 2026.</strong><br />
+                The record now shows your name and the date.
+              </span>
+              <span class="provider-only">
+                <strong>Chidi accepted on 22 Oct 2026.</strong><br />
+                The dates and name are now on the record.
+              </span>
+            </div>
+
+            <div class="fee-label">Total fee</div>
+            <div class="fee">₦180,000</div>
+            <div class="fee-note">Fixed for the scope below.</div>
+
+            <div class="summary-grid">
+              <div>
+                <span class="label">Delivery</span>
+                <span class="value">
+                  <svg class="icon" aria-hidden="true"><use href="#i-calendar"></use></svg>
+                  18 Nov 2026
+                </span>
+              </div>
+              <div>
+                <span class="label">Revisions</span>
+                <span class="value">
+                  <svg class="icon" aria-hidden="true"><use href="#i-refresh"></use></svg>
+                  1 round
+                </span>
+              </div>
+              <div>
+                <span class="label">Scope</span>
+                <span class="value">
+                  <svg class="icon" aria-hidden="true"><use href="#i-file"></use></svg>
+                  Two pages
+                </span>
+              </div>
+              <div>
+                <span class="label">Work begins</span>
+                <span class="value">
+                  <svg class="icon" aria-hidden="true"><use href="#i-clock"></use></svg>
+                  <span class="awaiting-only">On acceptance</span>
+                  <span class="accepted-only">22 Oct 2026</span>
+                </span>
+              </div>
+            </div>
+
+            <button type="button" class="primary awaiting-only client-only" data-accept>
+              Accept agreement
+              <svg class="icon" aria-hidden="true"><use href="#i-arrow"></use></svg>
+            </button>
+            <button type="button" class="primary accepted-only client-only" data-next>
+              What happens next
+              <svg class="icon" aria-hidden="true"><use href="#i-arrow"></use></svg>
+            </button>
+            <button type="button" class="primary provider-only" data-copy-link>
+              Copy private link
+              <svg class="icon" aria-hidden="true"><use href="#i-copy"></use></svg>
+            </button>
+
+            <button type="button" class="secondary" data-print>
+              <svg class="icon" aria-hidden="true"><use href="#i-printer"></use></svg>
+              Print or save as PDF
+            </button>
+
+            <div class="link-field provider-only">
+              <span>trustlink.ng/j/8K2M-4Q7A</span>
+              <button type="button" class="copy-btn" data-copy-link aria-label="Copy private link">
+                <svg class="icon" aria-hidden="true"><use href="#i-copy"></use></svg>
+              </button>
+            </div>
+            <div class="warn provider-only">
+              <svg class="icon" aria-hidden="true"><use href="#i-alert"></use></svg>
+              Anyone with this link can open the agreement. Share it carefully.
+            </div>
+
+            <div class="summary-links">
+              <a href="#" class="danger client-only" data-toast="Prototype: this opens the problem form.">Report a problem</a>
+              <a href="#" class="danger provider-only" data-toast="Prototype: this opens the cancel confirmation.">Cancel agreement</a>
+              <a href="#">How TrustLink works</a>
+            </div>
+
+            <div class="privacy-line">
+              <svg class="icon" aria-hidden="true"><use href="#i-shield"></use></svg>
+              <span class="client-only">This link isn’t listed publicly. Anyone who has it can open this page.</span>
+              <span class="provider-only">Chidi can open this without an account. Share the link only with them.</span>
+            </div>
+          </div>
+        </aside>
+
+        <div class="document-col">
+          <article class="document" id="agreement">
+            <div class="doc-head">
+              <div>
+                <span class="doc-kicker">Agreement</span>
+                <span class="doc-id">TL-2026-0142</span>
+              </div>
+              <span class="doc-copy">
+                <svg class="icon" aria-hidden="true"><use href="#i-lock"></use></svg>
+                Private record
+              </span>
+            </div>
+
+            <section class="doc-section">
+              <h2>The work</h2>
+              <p class="doc-body">
+                A two-page website for the audit workflow product. The homepage
+                explains what the product does and gives visitors one clear way
+                to start a conversation. The contact page carries the enquiry
+                form and the details people need before they get in touch.
+              </p>
+            </section>
+
+            <section class="doc-section">
+              <h2>What Ada will deliver</h2>
+              <ul class="deliverables">
+                <li>
+                  <span class="check"><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg></span>
+                  <span><strong>Homepage</strong> — positioning, a plain explanation of the service, and a single enquiry call to action.</span>
+                </li>
+                <li>
+                  <span class="check"><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg></span>
+                  <span><strong>Contact page</strong> — enquiry form, direct contact details, and a short set of common questions.</span>
+                </li>
+              </ul>
+            </section>
+
+            <section class="doc-section">
+              <h2>Fee and timeline</h2>
+              <div class="money-grid">
+                <div class="money-cell">
+                  <div class="label">Total fee</div>
+                  <div class="value serif">₦180,000</div>
+                  <div class="sub">Fixed for the scope above</div>
+                </div>
+                <div class="money-cell">
+                  <div class="label">Delivery</div>
+                  <div class="value">18 Nov 2026</div>
+                  <div class="sub">One revision round included</div>
+                </div>
+                <div class="money-cell">
+                  <div class="label">Revisions</div>
+                  <div class="value">One round</div>
+                  <div class="sub">One consolidated pass</div>
+                </div>
+                <div class="money-cell">
+                  <div class="label">Work begins</div>
+                  <div class="value">On acceptance</div>
+                  <div class="sub">Recorded on this page</div>
+                </div>
+              </div>
+            </section>
+
+            <section class="doc-section" id="terms">
+              <h2>The agreement</h2>
+              <p class="doc-body">
+                The fee is fixed for the two pages described above. One revision
+                round means a single consolidated set of changes after the first
+                draft. The delivery date assumes feedback within two working days;
+                if feedback takes longer, the date moves with it.
+              </p>
+              <p class="doc-body doc-body-spaced">
+                Nothing else is included in this fee. Hosting, domain names, and
+                third-party tools are arranged separately.
+              </p>
+            </section>
+
+            <section class="doc-section" id="acceptance">
+              <h2>Acceptance</h2>
+
+              <div class="acceptance-inner awaiting-only">
+                <div>
+                  <p class="acceptance-title client-only">Waiting for your acceptance</p>
+                  <p class="acceptance-title provider-only">Waiting for Chidi’s acceptance</p>
+                  <p class="acceptance-sub">
+                    Accepting adds a name and the date to this record. It doesn’t
+                    take a payment.
+                  </p>
+                  <button type="button" class="text-action client-only" data-accept>
+                    Accept this agreement
+                    <svg class="icon" aria-hidden="true"><use href="#i-arrow"></use></svg>
+                  </button>
+                </div>
+                <div class="sig-box">
+                  <span class="sig-label">Prepared by</span>
+                  <span class="sig-name">Ada Provider</span>
+                  <span class="sig-role">Provider · 14 Oct 2026</span>
+                </div>
+              </div>
+
+              <div class="acceptance-inner accepted-only">
+                <div>
+                  <p class="acceptance-title">Accepted by Chidi Okonkwo</p>
+                  <p class="acceptance-sub">
+                    Prepared by Ada Provider on 14 Oct 2026.<br />
+                    Accepted on 22 Oct 2026 from this private link.
+                  </p>
+                </div>
+                <div class="seal" role="img" aria-label="Accepted 22 October 2026, agreement TL-2026-0142">
+                  <div class="seal-inner">
+                    <svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg>
+                    <span class="seal-title">Accepted</span>
+                    <span class="seal-date">22 OCT 2026</span>
+                    <span class="seal-id">TL-2026-0142</span>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <div class="doc-foot">
+              <svg class="icon" aria-hidden="true"><use href="#i-shield"></use></svg>
+              <span>
+                This is a private record of the terms above. It is not a contract
+                of employment. <a href="#">How TrustLink records agreements</a>.
+              </span>
+            </div>
+
+          </article>
+
+          <section class="record-section" aria-labelledby="record-heading">
+            <div class="section-head">
+              <h2 id="record-heading">The record</h2>
+              <p>Dates and decisions, in order.</p>
+            </div>
+            <ol class="timeline">
+              <li class="done">
+                <span class="event-icon"><svg class="icon" aria-hidden="true"><use href="#i-file"></use></svg></span>
+                <div class="title">Agreement prepared</div>
+                <div class="who">Ada Provider</div>
+                <time datetime="2026-10-14">14 Oct 2026</time>
+              </li>
+              <li class="done">
+                <span class="event-icon"><svg class="icon" aria-hidden="true"><use href="#i-link"></use></svg></span>
+                <div class="title">Private link created</div>
+                <div class="who">Only people with the link can open it</div>
+                <time datetime="2026-10-14">14 Oct 2026</time>
+              </li>
+              <li class="done accepted-only">
+                <span class="event-icon"><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg></span>
+                <div class="title">Accepted by Chidi Okonkwo</div>
+                <div class="who">Recorded from this page</div>
+                <time datetime="2026-10-22">22 Oct 2026</time>
+              </li>
+              <li class="pending awaiting-only">
+                <span class="event-icon"><svg class="icon" aria-hidden="true"><use href="#i-clock"></use></svg></span>
+                <div class="title">Waiting for a decision</div>
+                <div class="who">Chidi Okonkwo · no acceptance recorded yet</div>
+                <time>Now</time>
+              </li>
+              <li class="pending">
+                <span class="event-icon"><svg class="icon" aria-hidden="true"><use href="#i-calendar"></use></svg></span>
+                <div class="title">Delivery due</div>
+                <div class="who">The two pages above</div>
+                <time datetime="2026-11-18">18 Nov 2026 · planned</time>
+              </li>
+            </ol>
+          </section>
+
+          <section class="record-section" aria-labelledby="people-heading">
+            <div class="section-head">
+              <h2 id="people-heading">The people</h2>
+              <p>Two people, one agreement.</p>
+            </div>
+            <div class="people-grid">
+              <article class="person">
+                <span class="avatar" aria-hidden="true">AP</span>
+                <div>
+                  <div class="role">Provider</div>
+                  <div class="name">Ada Provider</div>
+                  <div class="detail">Prepared this agreement and will deliver the two pages.</div>
+                  <a class="profile-link" href="#">
+                    View provider profile
+                    <svg class="icon" aria-hidden="true"><use href="#i-arrow"></use></svg>
+                  </a>
+                </div>
+              </article>
+              <article class="person">
+                <span class="avatar client" aria-hidden="true">CO</span>
+                <div>
+                  <div class="role">Client</div>
+                  <div class="name">Chidi Okonkwo</div>
+                  <div class="detail awaiting-only">Invited to review on 14 Oct 2026. Has not accepted yet.</div>
+                  <div class="detail accepted-only">Accepted this agreement on 22 Oct 2026.</div>
+                  <div class="meta">
+                    <svg class="icon" aria-hidden="true"><use href="#i-lock"></use></svg>
+                    Kept private to this agreement
+                  </div>
+                </div>
+              </article>
+            </div>
+          </section>
+
+          <section class="record-section" aria-labelledby="files-heading">
+            <div class="section-head">
+              <h2 id="files-heading">Attachments</h2>
+              <p>Files added by either side.</p>
+            </div>
+            <div class="evidence-grid">
+              <article class="empty-card">
+                <div class="empty-icon"><svg class="icon" aria-hidden="true"><use href="#i-file"></use></svg></div>
+                <h3>No files yet</h3>
+                <p>Anything Ada or Chidi attaches will appear here, visible only to the two people on this agreement.</p>
+              </article>
+              <article class="empty-card">
+                <div class="empty-icon"><svg class="icon" aria-hidden="true"><use href="#i-box"></use></svg></div>
+                <h3>Delivery</h3>
+                <p>The finished pages will be added here on 18 Nov 2026. Nothing has been delivered yet.</p>
+              </article>
+            </div>
+          </section>
+
+          <section class="record-section" id="next-steps" aria-labelledby="next-heading">
+            <div class="section-head">
+              <h2 id="next-heading">What happens next</h2>
+              <p class="awaiting-only">One decision, then the work begins.</p>
+              <p class="accepted-only">The agreement is recorded. Here’s the path to delivery.</p>
+            </div>
+
+            <div class="next-grid awaiting-only">
+              <div class="next-step">
+                <span class="next-icon"><svg class="icon" aria-hidden="true"><use href="#i-book"></use></svg></span>
+                <div class="title">Read the scope</div>
+                <div class="body">The two pages, the fee, and the dates are all above.</div>
+              </div>
+              <div class="next-step">
+                <span class="next-icon"><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg></span>
+                <div class="title">Accept on this page</div>
+                <div class="body">Your name and the date go on the record. No payment is taken.</div>
+              </div>
+              <div class="next-step">
+                <span class="next-icon"><svg class="icon" aria-hidden="true"><use href="#i-pen"></use></svg></span>
+                <div class="title">Ada begins work</div>
+                <div class="body">The agreed delivery date is 18 Nov 2026.</div>
+              </div>
+            </div>
+
+            <div class="next-grid accepted-only">
+              <div class="next-step">
+                <span class="next-icon"><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg></span>
+                <div class="title">Acceptance recorded</div>
+                <div class="body">Chidi Okonkwo, 22 Oct 2026. Your acceptance is on the record.</div>
+              </div>
+              <div class="next-step">
+                <span class="next-icon"><svg class="icon" aria-hidden="true"><use href="#i-pen"></use></svg></span>
+                <div class="title">Build and handover</div>
+                <div class="body">Two pages, delivered by 18 Nov 2026.</div>
+              </div>
+              <div class="next-step">
+                <span class="next-icon"><svg class="icon" aria-hidden="true"><use href="#i-refresh"></use></svg></span>
+                <div class="title">One revision</div>
+                <div class="body">A single consolidated round after the first draft.</div>
+              </div>
+            </div>
+
+            <div class="next-note">
+              <svg class="icon" aria-hidden="true"><use href="#i-shield"></use></svg>
+              <span class="awaiting-only">Acceptance doesn’t take a payment. It records the terms and the date.</span>
+              <span class="accepted-only">If something changes, use “Report a problem” in the summary above.</span>
+            </div>
+          </section>
+        </div>
+      </div>
+    </main>
+
+    <main id="expired-view" hidden>
+      <div class="shell">
+        <div class="expired-card">
+          <div class="expired-icon"><svg class="icon" aria-hidden="true"><use href="#i-clock"></use></svg></div>
+          <h1>This link has expired.</h1>
+          <p>
+            Private links stay open for a limited time. This one closed on
+            29 Oct 2026. The agreement itself hasn’t changed — ask Ada to send a
+            fresh link.
+          </p>
+          <div class="expired-record">
+            <svg class="icon" aria-hidden="true"><use href="#i-lock"></use></svg>
+            TL-2026-0142 · expired 29 Oct 2026
+          </div>
+          <div class="expired-actions">
+            <button type="button" class="primary" data-copy-id>
+              Copy agreement ID
+              <svg class="icon" aria-hidden="true"><use href="#i-copy"></use></svg>
+            </button>
+            <a class="secondary" href="#">How private links work</a>
+          </div>
+          <p class="expired-hint">Nothing here is public. If the agreement was already accepted, Ada still has the record.</p>
+        </div>
+      </div>
+    </main>
+
+    <footer class="site-foot">
+      <div class="shell">
+        <div class="inner">
+          <div class="foot-left">
+            <a class="brand" href="#" aria-label="TrustLink home">
+              <span class="brand-mark"><img src="../app/icon.png" alt="" /></span>
+              <span class="brand-name">TrustLink<span class="brand-dot">.</span></span>
+            </a>
+            <p>A private record of work agreed between two people.</p>
+          </div>
+          <div class="foot-right">
+            <a href="#">How it works</a>
+            <a href="#">Privacy</a>
+            <a href="#">Terms</a>
+            <a href="#">Help</a>
+          </div>
+        </div>
+        <div class="foot-bottom">
+          <span>Private link · TL-2026-0142</span>
+          <span>Prepared 14 Oct 2026</span>
+        </div>
+      </div>
+    </footer>
+
+    <div class="mobile-bar" aria-label="Agreement actions">
+      <div>
+        <div class="price">₦180,000</div>
+        <div class="due client-only awaiting-only">Awaiting your acceptance</div>
+        <div class="due client-only accepted-only">Accepted 22 Oct 2026</div>
+        <div class="due provider-only awaiting-only">Awaiting Chidi</div>
+        <div class="due provider-only accepted-only">Accepted 22 Oct 2026</div>
+      </div>
+      <button type="button" class="primary client-only awaiting-only" data-accept>
+        Accept
+        <svg class="icon" aria-hidden="true"><use href="#i-arrow"></use></svg>
+      </button>
+      <button type="button" class="primary client-only accepted-only" data-next>
+        Next steps
+        <svg class="icon" aria-hidden="true"><use href="#i-arrow"></use></svg>
+      </button>
+      <button type="button" class="primary provider-only" data-copy-link>
+        Copy link
+        <svg class="icon" aria-hidden="true"><use href="#i-copy"></use></svg>
+      </button>
+    </div>
+
+    <dialog id="accept-dialog" aria-labelledby="accept-title">
+      <div class="sheet">
+        <div class="sheet-head">
+          <div>
+            <h2 id="accept-title">Accept this agreement?</h2>
+            <p>This adds your name and the date to the record. It doesn’t take a payment.</p>
+          </div>
+          <button type="button" class="close" data-close aria-label="Close">
+            <svg class="icon" aria-hidden="true"><use href="#i-x"></use></svg>
+          </button>
+        </div>
+
+        <div class="sheet-summary">
+          <div>
+            <div class="label">Agreement</div>
+            <div class="value">Audit workflow website</div>
+          </div>
+          <div>
+            <div class="label">Fee</div>
+            <div class="value">₦180,000</div>
+          </div>
+          <div>
+            <div class="label">Delivery</div>
+            <div class="value">18 Nov 2026</div>
+          </div>
+        </div>
+
+        <form id="accept-form" method="dialog">
+          <div class="field">
+            <label for="accept-name">Your full name</label>
+            <input id="accept-name" name="name" value="Chidi Okonkwo" autocomplete="name" required />
+          </div>
+          <label class="check-row">
+            <input type="checkbox" name="terms" required />
+            I’ve read the scope, fee, and dates above, and I accept them.
+          </label>
+          <div class="sheet-foot">
+            <button type="button" class="ghost" data-close>Not yet</button>
+            <button type="submit" class="primary">
+              Accept agreement
+              <svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg>
+            </button>
+          </div>
+          <p class="sheet-note">
+            The record will show your name and the date of acceptance. You can
+            print or save a copy afterwards.
+          </p>
+        </form>
+      </div>
+    </dialog>
+
+    <div id="toast" role="status" aria-live="polite">
+      <svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg>
+      <span id="toast-text">Copied.</span>
+    </div>
+
+    <script>
+      (function () {
+        const body = document.body;
+        const params = new URLSearchParams(window.location.search);
+        const allowedStates = ["awaiting", "accepted", "expired"];
+        const preview = {
+          view: params.get("view") === "provider" ? "provider" : "client",
+          state: allowedStates.includes(params.get("state")) ? params.get("state") : "awaiting",
+        };
+
+        const activeView = document.getElementById("active-view");
+        const expiredView = document.getElementById("expired-view");
+        const mobileBar = document.querySelector(".mobile-bar");
+        const dialog = document.getElementById("accept-dialog");
+        const form = document.getElementById("accept-form");
+        const toast = document.getElementById("toast");
+        const toastText = document.getElementById("toast-text");
+        let toastTimer;
+
+        function showToast(message) {
+          toastText.textContent = message;
+          toast.classList.add("show");
+          window.clearTimeout(toastTimer);
+          toastTimer = window.setTimeout(function () {
+            toast.classList.remove("show");
+          }, 2600);
+        }
+
+        function syncUrl() {
+          try {
+            const next = new URLSearchParams();
+            if (preview.view !== "client") next.set("view", preview.view);
+            if (preview.state !== "awaiting") next.set("state", preview.state);
+            const query = next.toString();
+            window.history.replaceState(null, "", query ? "?" + query : window.location.pathname);
+          } catch (error) {
+            /* file:// in some browsers disallows history updates */
+          }
+        }
+
+        function render() {
+          body.dataset.view = preview.view;
+          body.dataset.state = preview.state;
+
+          document.querySelectorAll("[data-view-btn]").forEach(function (button) {
+            button.setAttribute("aria-pressed", String(button.dataset.viewBtn === preview.view));
+          });
+          document.querySelectorAll("[data-state-btn]").forEach(function (button) {
+            button.setAttribute("aria-pressed", String(button.dataset.stateBtn === preview.state));
+          });
+
+          const isExpired = preview.state === "expired";
+          activeView.hidden = isExpired;
+          expiredView.hidden = !isExpired;
+          mobileBar.hidden = isExpired;
+          const expiry = document.querySelector(".expiry");
+          if (expiry) expiry.textContent = isExpired ? "Link expired" : "Expires 29 Oct";
+          if (isExpired && dialog.open) dialog.close();
+
+          document.querySelectorAll(".progress-step").forEach(function (step) {
+            step.removeAttribute("aria-current");
+          });
+          const currentStep = document.querySelector(
+            preview.state === "accepted" ? ".progress-step.step-work" : ".progress-step.step-decision"
+          );
+          if (currentStep && !isExpired) currentStep.setAttribute("aria-current", "step");
+
+          syncUrl();
+        }
+
+        function copyText(text, successMessage) {
+          function fallback() {
+            const area = document.createElement("textarea");
+            area.value = text;
+            area.setAttribute("readonly", "");
+            area.style.position = "fixed";
+            area.style.opacity = "0";
+            document.body.appendChild(area);
+            area.select();
+            try {
+              document.execCommand("copy");
+              showToast(successMessage);
+            } catch (error) {
+              showToast("Copy failed. Select the link manually.");
+            }
+            document.body.removeChild(area);
+          }
+
+          if (navigator.clipboard && window.isSecureContext) {
+            navigator.clipboard.writeText(text).then(function () {
+              showToast(successMessage);
+            }).catch(fallback);
+          } else {
+            fallback();
+          }
+        }
+
+        document.querySelectorAll("[data-view-btn]").forEach(function (button) {
+          button.addEventListener("click", function () {
+            preview.view = button.dataset.viewBtn;
+            render();
+          });
+        });
+
+        document.querySelectorAll("[data-state-btn]").forEach(function (button) {
+          button.addEventListener("click", function () {
+            preview.state = button.dataset.stateBtn;
+            render();
+          });
+        });
+
+        document.querySelectorAll("[data-accept]").forEach(function (button) {
+          button.addEventListener("click", function () {
+            if (typeof dialog.showModal === "function") {
+              dialog.showModal();
+            } else {
+              dialog.setAttribute("open", "");
+            }
+            window.setTimeout(function () {
+              document.getElementById("accept-name").focus();
+            }, 40);
+          });
+        });
+
+        document.querySelectorAll("[data-close]").forEach(function (button) {
+          button.addEventListener("click", function () {
+            dialog.close();
+          });
+        });
+
+        document.querySelectorAll("[data-print]").forEach(function (button) {
+          button.addEventListener("click", function () {
+            window.print();
+          });
+        });
+
+        document.querySelectorAll("[data-next]").forEach(function (button) {
+          button.addEventListener("click", function () {
+            const target = document.getElementById("next-steps");
+            if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+          });
+        });
+
+        document.querySelectorAll("[data-copy-link]").forEach(function (button) {
+          button.addEventListener("click", function () {
+            copyText("https://trustlink.ng/j/8K2M-4Q7A", "Private link copied.");
+          });
+        });
+
+        document.querySelectorAll("[data-copy-id]").forEach(function (button) {
+          button.addEventListener("click", function () {
+            copyText("TL-2026-0142", "Agreement ID copied.");
+          });
+        });
+
+        document.querySelectorAll("[data-toast]").forEach(function (link) {
+          link.addEventListener("click", function (event) {
+            event.preventDefault();
+            showToast(link.dataset.toast);
+          });
+        });
+
+        form.addEventListener("submit", function (event) {
+          event.preventDefault();
+          if (!form.reportValidity()) return;
+
+          preview.state = "accepted";
+          if (dialog.open) dialog.close();
+          render();
+          showToast("Agreement accepted. The date is now on the record.");
+          window.setTimeout(function () {
+            const seal = document.querySelector(".seal");
+            if (seal) seal.scrollIntoView({ behavior: "smooth", block: "center" });
+          }, 180);
+        });
+
+        dialog.addEventListener("click", function (event) {
+          if (event.target !== dialog) return;
+          const rect = dialog.getBoundingClientRect();
+          const inside =
+            event.clientX >= rect.left &&
+            event.clientX <= rect.right &&
+            event.clientY >= rect.top &&
+            event.clientY <= rect.bottom;
+          if (!inside) dialog.close();
+        });
+
+        render();
+      })();
+    </script>
+  </body>
+</html>

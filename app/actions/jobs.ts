@@ -57,7 +57,7 @@ export async function acceptJobAction(publicId: string, input: unknown, expected
       return { success: false as const, error: transactionLimited };
     }
     const { actor } = await authorizedJob(publicId, true);
-    const recordLimit = transactionRecordLimit(publicId);
+    const recordLimit = await transactionRecordLimit(publicId);
     if (!recordLimit.allowed) {
       recordOperationalEvent({ event: "transaction.accept", outcome: "rate_limited", retryAfterSeconds: recordLimit.retryAfterSeconds });
       return { success: false as const, error: transactionLimited };
@@ -84,7 +84,7 @@ export async function jobCommandAction(jobId: string, input: unknown, expectedVe
     const parsed = commandSchema.safeParse(input);
     if (!parsed.success) throw new DomainError("Check the fields and try again.");
     const { aggregate: a, actor } = await authorizedJob(jobId);
-    const recordLimit = transactionRecordLimit(jobId);
+    const recordLimit = await transactionRecordLimit(jobId);
     if (!recordLimit.allowed) {
       recordOperationalEvent({ event: "transaction.command", outcome: "rate_limited", retryAfterSeconds: recordLimit.retryAfterSeconds });
       return { success: false as const, error: transactionLimited };

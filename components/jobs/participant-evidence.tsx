@@ -1,6 +1,6 @@
 import type { JobAggregate } from "@/lib/db/repository";
 import { dateLabel, money } from "@/lib/format";
-import { Download, FileText, CheckCircle2, AlertCircle } from "lucide-react";
+import { Download, FileText } from "lucide-react";
 
 export type ParticipantEvidence = Pick<
   JobAggregate,
@@ -17,7 +17,6 @@ export function ParticipantEvidenceView({
   disputeFirst?: boolean;
 }) {
   const link = (path: string, i: number) => {
-    const filename = path.split("/").pop() || `Attachment ${i + 1}`;
     return (
       <a
         key={path}

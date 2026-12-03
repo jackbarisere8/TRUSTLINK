@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition, useRef, useEffect } from "react";
+import { useState, useTransition, useRef, useEffect, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { acceptJobAction, jobCommandAction } from "@/app/actions/jobs";
 import { Button } from "@/components/ui/button";
@@ -10,11 +10,8 @@ import type { JobCommand } from "@/lib/validation";
 import { isActionAvailable, type TransactionAction } from "@/lib/domain/transactions/policy";
 import { money } from "@/lib/format";
 import {
-  CheckCircle2,
   AlertTriangle,
-  Upload,
   X,
-  FileCheck,
   MoreHorizontal,
   ChevronDown,
 } from "lucide-react";
@@ -62,6 +59,56 @@ export function JobActions({
   const revisionsRemaining = Math.max(0, revisionsIncluded - revisionsUsed);
   const can = (action: TransactionAction) => isActionAvailable(status, actor, action);
 
+  const requestUploadRemoval = useCallback(async (file: { path: string; name: string }) => {
+    const response = await fetch(
+      "/api/evidence/" + jobId + "?path=" + encodeURIComponent(file.path),
+      { method: "DELETE" }
+    );
+    if (!response.ok) {
+      const result = await response.json().catch(() => ({}));
+      throw new Error(result.error || "Removal failed.");
+    }
+  }, [jobId]);
+
+  async function removeUpload(file: { path: string; name: string }) {
+    setUploading(true);
+    try {
+      await requestUploadRemoval(file);
+      setFiles((current) => current.filter((candidate) => candidate.path !== file.path));
+      setMessage("Attachment removed.");
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "The attachment could not be removed.");
+    } finally {
+      setUploading(false);
+    }
+  }
+
+  const discardUploads = useCallback(async () => {
+    if (!files.length) return true;
+    setUploading(true);
+    try {
+      const results = await Promise.allSettled(files.map(requestUploadRemoval));
+      const retained = files.filter((_, index) => results[index].status === "rejected");
+      setFiles(retained);
+      if (retained.length) {
+        setMessage("Some pending attachments could not be removed. Try again before leaving this form.");
+        return false;
+      }
+      return true;
+    } finally {
+      setUploading(false);
+    }
+  }, [files, requestUploadRemoval]);
+
+  async function openMode(nextMode: string) {
+    if (nextMode !== mode && !(await discardUploads())) return;
+    setMode(nextMode);
+  }
+
+  const closeMode = useCallback(async () => {
+    if (await discardUploads()) setMode("");
+  }, [discardUploads]);
+
   // Focus form when opened, handle escape key
   useEffect(() => {
     if (mode && formRef.current) {
@@ -77,57 +124,7 @@ export function JobActions({
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [mode]);
-
-  async function requestUploadRemoval(file: { path: string; name: string }) {
-    const response = await fetch(
-      "/api/evidence/" + jobId + "?path=" + encodeURIComponent(file.path),
-      { method: "DELETE" }
-    );
-    if (!response.ok) {
-      const result = await response.json().catch(() => ({}));
-      throw new Error(result.error || "Removal failed.");
-    }
-  }
-
-  async function removeUpload(file: { path: string; name: string }) {
-    setUploading(true);
-    try {
-      await requestUploadRemoval(file);
-      setFiles((current) => current.filter((candidate) => candidate.path !== file.path));
-      setMessage("Attachment removed.");
-    } catch (error) {
-      setMessage(error instanceof Error ? error.message : "The attachment could not be removed.");
-    } finally {
-      setUploading(false);
-    }
-  }
-
-  async function discardUploads() {
-    if (!files.length) return true;
-    setUploading(true);
-    try {
-      const results = await Promise.allSettled(files.map(requestUploadRemoval));
-      const retained = files.filter((_, index) => results[index].status === "rejected");
-      setFiles(retained);
-      if (retained.length) {
-        setMessage("Some pending attachments could not be removed. Try again before leaving this form.");
-        return false;
-      }
-      return true;
-    } finally {
-      setUploading(false);
-    }
-  }
-
-  async function openMode(nextMode: string) {
-    if (nextMode !== mode && !(await discardUploads())) return;
-    setMode(nextMode);
-  }
-
-  async function closeMode() {
-    if (await discardUploads()) setMode("");
-  }
+  }, [mode, closeMode]);
 
   function requestFor(input: unknown) {
     const payload = JSON.stringify(input);
@@ -187,16 +184,6 @@ export function JobActions({
       setUploading(false);
     }
   }
-
-  const hasPrimaryActions =
-    can("ACCEPT") ||
-    can("PAYMENT") ||
-    can("START") ||
-    can("DELIVER") ||
-    can("APPROVE") ||
-    can("COMPLETE") ||
-    (can("REVIEW") && !hasReview) ||
-    (can("REVISE") && revisionsRemaining > 0);
 
   const hasSecondaryActions =
     can("DISPUTE") ||

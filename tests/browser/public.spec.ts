@@ -65,11 +65,11 @@ test("homepage discovery and provider filters recover honestly from invalid and 
   await search.getByRole("searchbox",{name:"Service"}).fill("mechanic");
   await search.getByRole("button",{name:"Search",exact:true}).click();
   await expect(page).toHaveURL(/\/providers\?q=mechanic/);
-  await expect(page.getByRole("heading",{name:"Try a broader search",exact:true})).toBeVisible();
+  await expect(page.getByRole("heading",{name:/Try a broader search/i})).toBeVisible();
   await expect(page.getByText(/does not add demo providers/i)).toBeVisible();
   await page.goto("/providers?state=Lagos&lga=bad&page=zero&private_address=secret");
   await expect(page.getByText("We adjusted this search.",{exact:true})).toBeVisible();
-  await expect(page.getByRole("heading",{name:"Try a broader search",exact:true})).toBeVisible();
+  await expect(page.getByRole("heading",{name:/Try a broader search/i})).toBeVisible();
   expect(await page.locator("main").innerText()).not.toContain("secret");
 });
 
@@ -77,7 +77,7 @@ test("mobile provider filters are keyboard operable and denied geolocation has a
   await page.addInitScript(()=>Object.defineProperty(navigator,"geolocation",{configurable:true,value:{getCurrentPosition(_success:PositionCallback,error:PositionErrorCallback){error({code:1,message:"denied",PERMISSION_DENIED:1,POSITION_UNAVAILABLE:2,TIMEOUT:3});}}}));
   await page.setViewportSize({width:390,height:844});
   await page.goto("/providers?nearby=1&radius=10");
-  const filters=page.getByRole("button",{name:"Filters",exact:true});
+  const filters=page.getByRole("button",{name:"Filter Providers",exact:true});
   await filters.click();await expect(page.locator("#provider-filters")).toBeVisible();
   await page.keyboard.press("Escape");await expect(page.locator("#provider-filters")).not.toBeVisible();await expect(filters).toBeFocused();
   await page.getByRole("button",{name:"Use my location",exact:true}).click();
@@ -115,8 +115,8 @@ test("missing auth configuration is honest and examples remain filterable", asyn
   await page.getByRole("button", { name: /log in/i }).click();
   await expect(page.locator("main").getByRole("alert")).toContainText("not configured");
   await page.goto("/opportunities");
-  await page.getByLabel("Search examples").fill("no matching record 91827");
-  await expect(page.getByText("No examples match these filters.", { exact: false })).toBeVisible();
+  await page.getByLabel("Search opportunities").fill("no matching record 91827");
+  await expect(page.getByText("No example listings match these filters.", { exact: false })).toBeVisible();
 });
 
 test("interrupted account submissions show an error and can be retried", async ({ page }) => {

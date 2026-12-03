@@ -628,6 +628,7 @@ export type Database = {
           token_used: boolean;
           created_at: string;
           updated_at: string;
+          privacy_request_id: string | null;
         };
         Insert: {
           id?: string;
@@ -643,6 +644,7 @@ export type Database = {
           token_used?: boolean;
           created_at?: string;
           updated_at?: string;
+          privacy_request_id?: string | null;
         };
         Update: {
           id?: string;
@@ -658,6 +660,7 @@ export type Database = {
           token_used?: boolean;
           created_at?: string;
           updated_at?: string;
+          privacy_request_id?: string | null;
         };
         Relationships: [
           {
@@ -665,6 +668,13 @@ export type Database = {
             columns: ["job_id"];
             isOneToOne: false;
             referencedRelation: "jobs";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "job_participants_privacy_request_id_fkey";
+            columns: ["privacy_request_id"];
+            isOneToOne: false;
+            referencedRelation: "privacy_requests";
             referencedColumns: ["id"];
           },
           {
@@ -1083,6 +1093,66 @@ export type Database = {
           }
         ];
       };
+      privacy_requests: {
+        Row: {
+          id: string;
+          user_id: string | null;
+          request_type: string;
+          status: string;
+          reason: string | null;
+          decision_note: string | null;
+          reviewed_by: string | null;
+          reviewed_at: string | null;
+          completed_at: string | null;
+          result: Json;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          user_id?: string | null;
+          request_type: string;
+          status?: string;
+          reason?: string | null;
+          decision_note?: string | null;
+          reviewed_by?: string | null;
+          reviewed_at?: string | null;
+          completed_at?: string | null;
+          result?: Json;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          user_id?: string | null;
+          request_type?: string;
+          status?: string;
+          reason?: string | null;
+          decision_note?: string | null;
+          reviewed_by?: string | null;
+          reviewed_at?: string | null;
+          completed_at?: string | null;
+          result?: Json;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "privacy_requests_reviewed_by_fkey";
+            columns: ["reviewed_by"];
+            isOneToOne: false;
+            referencedRelation: "users";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "privacy_requests_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: false;
+            referencedRelation: "users";
+            referencedColumns: ["id"];
+          }
+        ];
+      };
       profiles: {
         Row: {
           id: string;
@@ -1469,6 +1539,27 @@ export type Database = {
           }
         ];
       };
+      rate_limit_buckets: {
+        Row: {
+          bucket_key: string;
+          request_count: number;
+          reset_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          bucket_key: string;
+          request_count?: number;
+          reset_at: string;
+          updated_at?: string;
+        };
+        Update: {
+          bucket_key?: string;
+          request_count?: number;
+          reset_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
       reference_data_releases: {
         Row: {
           id: string;
@@ -1854,6 +1945,13 @@ export type Database = {
         };
         Returns: Json;
       };
+      tl_claim_privacy_deletion_execution: {
+        Args: {
+          p_request_id: string | null;
+          p_admin_id: string | null;
+        };
+        Returns: Json;
+      };
       tl_cleanup_orphan_evidence: {
         Args: {
           p_admin_id: string | null;
@@ -1873,6 +1971,14 @@ export type Database = {
           p_delivery_id: string | null;
           p_success: boolean | null;
           p_error: string | null;
+        };
+        Returns: Json;
+      };
+      tl_consume_rate_limit: {
+        Args: {
+          p_key: string | null;
+          p_limit: number | null;
+          p_window_ms: number | null;
         };
         Returns: Json;
       };
@@ -1911,6 +2017,12 @@ export type Database = {
         };
         Returns: Json;
       };
+      tl_execute_privacy_deletion_database: {
+        Args: {
+          p_request_id: string | null;
+        };
+        Returns: Json;
+      };
       tl_expire_bookings: {
         Args: {
           p_now: string | null;
@@ -1920,6 +2032,15 @@ export type Database = {
       tl_expire_stale_bookings: {
         Args: {
           p_expiry_interval: unknown | null;
+        };
+        Returns: Json;
+      };
+      tl_finish_privacy_deletion: {
+        Args: {
+          p_request_id: string | null;
+          p_admin_id: string | null;
+          p_succeeded: boolean | null;
+          p_result: Json | null;
         };
         Returns: Json;
       };
@@ -2003,6 +2124,12 @@ export type Database = {
         };
         Returns: boolean;
       };
+      tl_purge_rate_limit_buckets: {
+        Args: {
+          p_older_than_hours: number | null;
+        };
+        Returns: number;
+      };
       tl_read_booking: {
         Args: {
           p_booking_id: string | null;
@@ -2061,6 +2188,15 @@ export type Database = {
           p_provider_id: string | null;
           p_review_id: string | null;
           p_response: string | null;
+        };
+        Returns: Json;
+      };
+      tl_review_privacy_request: {
+        Args: {
+          p_request_id: string | null;
+          p_admin_id: string | null;
+          p_status: string | null;
+          p_note: string | null;
         };
         Returns: Json;
       };

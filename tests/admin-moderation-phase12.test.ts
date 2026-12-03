@@ -14,50 +14,50 @@ const adminId = "99999999-9999-4999-8999-999999999999";
 const providerId = "11111111-1111-4111-8111-111111111111";
 const customerId = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
 
-test("Phase 12 Gate: Search abuse throttling enforces 60 requests per minute limit", () => {
+test("Phase 12 Gate: Search abuse throttling enforces 60 requests per minute limit", async () => {
   const testIp = `10.0.0.${Math.floor(Math.random() * 200) + 1}`;
 
   // First 60 requests should pass
   for (let i = 0; i < 60; i++) {
-    const allowed = checkSearchRateLimit(testIp);
+    const allowed = await checkSearchRateLimit(testIp);
     assert.equal(allowed, true, `Request ${i + 1} should be allowed`);
   }
 
   // 61st request should be rejected by rate limiter
-  const excessAllowed = checkSearchRateLimit(testIp);
+  const excessAllowed = await checkSearchRateLimit(testIp);
   assert.equal(excessAllowed, false, "Request 61 exceeding rate limit must be rejected");
 });
 
-test("Phase 12 Gate: Booking spam throttling enforces IP and account limits", () => {
+test("Phase 12 Gate: Booking spam throttling enforces IP and account limits", async () => {
   const testIp = `10.1.0.${Math.floor(Math.random() * 200) + 1}`;
   const testAccountId = `acc-${Math.random().toString(36).substring(7)}`;
 
   // Up to 5 bookings per account per hour
   for (let i = 0; i < 5; i++) {
-    assert.doesNotThrow(() => {
-      checkBookingCreationRateLimit(testIp, testAccountId);
+    await assert.doesNotReject(async () => {
+      await checkBookingCreationRateLimit(testIp, testAccountId);
     }, `Booking ${i + 1} for account should be accepted`);
   }
 
   // 6th booking for same account should throw rate limit error
-  assert.throws(() => {
-    checkBookingCreationRateLimit(testIp, testAccountId);
+  await assert.rejects(async () => {
+    await checkBookingCreationRateLimit(testIp, testAccountId);
   }, /Too many booking requests from this account/);
 });
 
-test("Phase 12 Gate: Booking mutation rate limiting blocks rapid state thrashing", () => {
+test("Phase 12 Gate: Booking mutation rate limiting blocks rapid state thrashing", async () => {
   const testBookingId = `bkg-${Math.random().toString(36).substring(7)}`;
 
   // Up to 20 mutations per booking within window
   for (let i = 0; i < 20; i++) {
-    assert.doesNotThrow(() => {
-      checkBookingMutationRateLimit(testBookingId);
+    await assert.doesNotReject(async () => {
+      await checkBookingMutationRateLimit(testBookingId);
     }, `Mutation ${i + 1} should be accepted`);
   }
 
   // 21st mutation should be throttled
-  assert.throws(() => {
-    checkBookingMutationRateLimit(testBookingId);
+  await assert.rejects(async () => {
+    await checkBookingMutationRateLimit(testBookingId);
   }, /Too many updates to this booking/);
 });
 

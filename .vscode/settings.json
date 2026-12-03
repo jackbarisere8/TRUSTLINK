@@ -13,5 +13,8 @@
     "**/*.sql",
     "**/supabase/migrations/**",
     "**/*.generated.ts"
-  ]
+  ],
+  "json.schemaDownload.trustedDomains": {
+    "https://supabase.com/schemas/": true
+  }
 }

@@ -5,11 +5,11 @@ import { PrivateAccessBanner } from "./private-access-banner";
 import { LifecycleRail } from "./lifecycle-rail";
 import { AcceptanceSeal } from "./acceptance-seal";
 import { ActionRail } from "./action-rail";
-import type { PublicJobProjection, JobStatus } from "@/lib/db/types";
+import type { PublicJobProjection } from "@/lib/db/types";
 import type { JobAggregate } from "@/lib/db/repository";
 import type { TrustEventType } from "@/lib/trust-events";
 import { dateLabel, money } from "@/lib/format";
-import { ShieldCheck, Calendar, RefreshCcw } from "lucide-react";
+import { Calendar, RefreshCcw } from "lucide-react";
 
 interface EventItem {
   id: string;
@@ -183,9 +183,6 @@ export function PublicJobView({ record, access, events = [], children }: PublicJ
                 publicId={record.publicId}
                 acceptedAt={acceptedAt}
                 clientName={clientName}
-                price={record.price}
-                currency={record.currency}
-                deadline={record.deadline}
                 providerName={record.provider.displayName}
               />
             </div>
@@ -201,7 +198,7 @@ export function PublicJobView({ record, access, events = [], children }: PublicJ
         <div className="grid gap-8 lg:grid-cols-12 lg:items-start">
           {/* Main Document Column (8 of 12 columns) */}
           <div className="lg:col-span-8 space-y-8">
-            <TransactionRecord record={record} publicAgreement>
+            <TransactionRecord record={record} publicAgreement headingLevel={2}>
               {children}
             </TransactionRecord>
           </div>
@@ -209,18 +206,13 @@ export function PublicJobView({ record, access, events = [], children }: PublicJ
           {/* Sticky Summary / Action Rail (4 of 12 columns) */}
           <div className="lg:col-span-4">
             <ActionRail
-              publicId={record.publicId}
               status={record.status}
               price={record.price}
               currency={record.currency}
               deadline={record.deadline}
               revisionsIncluded={record.revisionsIncluded}
-              revisionsUsed={record.revisionsUsed}
-              isClient={isClient}
-              isProvider={isProvider}
               canAccept={canAccept}
               providerDisplayName={record.provider.displayName}
-              serviceTitle={record.service}
             />
           </div>
         </div>

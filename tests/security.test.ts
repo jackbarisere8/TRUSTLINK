@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { MemoryRateLimiter } from "../lib/security/rate-limit";
+import { clientAddressFromHeaders } from "../lib/security/request";
 import { buildSecurityHeaders } from "../lib/security/headers";
 import { operationalEventPayload } from "../lib/observability";
 import { CAREER_TAXONOMY } from "../lib/discovery/careers";
@@ -40,6 +41,38 @@ test("security headers enforce framing, MIME, referrer and production transport 
   assert.equal(production.get("X-Frame-Options"), "DENY");
   assert.equal(production.get("X-Content-Type-Options"), "nosniff");
   assert.equal(production.get("Referrer-Policy"), "no-referrer");
+});
+
+test("forwarded addresses are ignored unless a trusted proxy supplies them", () => {
+  const previousVercel = process.env.VERCEL;
+  const previousHeader = process.env.TRUSTLINK_TRUSTED_IP_HEADER;
+  try {
+    delete process.env.VERCEL;
+    delete process.env.TRUSTLINK_TRUSTED_IP_HEADER;
+    const spoofed = new Headers({ "x-forwarded-for": "203.0.113.5", "x-real-ip": "203.0.113.6" });
+    assert.equal(clientAddressFromHeaders(spoofed), "unknown-client");
+
+    process.env.TRUSTLINK_TRUSTED_IP_HEADER = "cf-connecting-ip";
+    assert.equal(
+      clientAddressFromHeaders(new Headers({ "cf-connecting-ip": "198.51.100.7", "x-forwarded-for": "203.0.113.5" })),
+      "198.51.100.7",
+    );
+    assert.equal(
+      clientAddressFromHeaders(new Headers({ "cf-connecting-ip": "not-an-address" })),
+      "unknown-client",
+    );
+
+    process.env.VERCEL = "1";
+    assert.equal(
+      clientAddressFromHeaders(new Headers({ "x-vercel-forwarded-for": "192.0.2.9, 10.0.0.1" })),
+      "192.0.2.9",
+    );
+  } finally {
+    if (previousVercel === undefined) delete process.env.VERCEL;
+    else process.env.VERCEL = previousVercel;
+    if (previousHeader === undefined) delete process.env.TRUSTLINK_TRUSTED_IP_HEADER;
+    else process.env.TRUSTLINK_TRUSTED_IP_HEADER = previousHeader;
+  }
 });
 
 test("operational events retain allowlisted diagnostics without URL secrets", () => {

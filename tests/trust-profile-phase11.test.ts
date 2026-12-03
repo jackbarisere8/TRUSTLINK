@@ -382,6 +382,9 @@ test("Phase 11: database RPC and immutable review triggers in PostgreSQL", async
   // 2. Insert 2 completed jobs in PostgreSQL
   const job1Id = "50000000-0000-4000-8000-000000000001";
   const job2Id = "50000000-0000-4000-8000-000000000002";
+  const day = 24 * 60 * 60 * 1000;
+  const onTimeDeadline = new Date(Date.now() + 14 * day).toISOString().slice(0, 10);
+  const lateDeadline = new Date(Date.now() - 7 * day).toISOString().slice(0, 10);
 
   // Job 1: Client 1, on-time delivery
   const job1Created = createAggregate({
@@ -392,7 +395,7 @@ test("Phase 11: database RPC and immutable review triggers in PostgreSQL", async
     scope: "Website design",
     deliverables: ["Figma"],
     price: "100000",
-    deadline: "2026-10-20",
+    deadline: onTimeDeadline,
     revisions: 1,
     cancellationTerms: "Standard",
     sourceChannel: "TrustLink Marketplace",
@@ -426,7 +429,7 @@ test("Phase 11: database RPC and immutable review triggers in PostgreSQL", async
   await pg.query("SELECT public.tl_commit_job($1::jsonb, 6)", [JSON.stringify(job1)]);
   const reviewId = job1.reviews[0].id;
 
-  // Job 2: Client 1 again (Repeat client!), late delivery (deadline 2026-10-10 is before delivery today)
+  // Job 2: Client 1 again (Repeat client!), late delivery (deadline is before delivery today)
   const job2Created = createAggregate({
     creationId: job2Id,
     providerId,
@@ -435,7 +438,7 @@ test("Phase 11: database RPC and immutable review triggers in PostgreSQL", async
     scope: "App design",
     deliverables: ["Figma"],
     price: "150000",
-    deadline: "2026-10-10",
+    deadline: lateDeadline,
     revisions: 1,
     cancellationTerms: "Standard",
     sourceChannel: "TrustLink Marketplace",

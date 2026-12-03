@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ChevronLeft, ChevronRight, SearchX, Sparkles } from "lucide-react";
+import { ChevronLeft, ChevronRight, SearchX } from "lucide-react";
 import { Footer } from "@/components/navigation/footer";
 import { Navbar } from "@/components/navigation/navbar";
 import { EcosystemSubnav } from "@/components/explore/ecosystem-subnav";
@@ -61,7 +61,7 @@ function rankingCopy(filters: ProviderSearchFilters) {
 export default async function ProvidersPage({ searchParams }: { searchParams: Promise<SearchParamInput> }) {
   const [raw, catalog, address] = await Promise.all([searchParams, getProviderSearchCatalog(), currentClientAddress()]);
   const { filters, issues } = parseProviderSearchParams(raw, catalog);
-  const searchLimit = consumeRateLimit("provider.search.address", address, rateLimitPolicies.searchAddress);
+  const searchLimit = await consumeRateLimit("provider.search.address", address, rateLimitPolicies.searchAddress);
   if (!searchLimit.allowed) {
     issues.push("Search rate limit exceeded. Please wait a moment before searching again.");
   }
@@ -78,11 +78,11 @@ export default async function ProvidersPage({ searchParams }: { searchParams: Pr
           <div className="shell relative z-10">
             <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-teal-500/30 bg-white/80 px-3.5 py-1 text-xs font-semibold text-teal-800 backdrop-blur-sm shadow-sm">
               <span className="h-1.5 w-1.5 rounded-full bg-teal-500 animate-pulse" />
-              <span>TrustLink Verified Marketplace</span>
+              <span>Published provider marketplace</span>
             </div>
             <h1 className="text-3xl font-semibold text-navy-900 sm:text-4xl lg:text-5xl">Find a provider for the work</h1>
             <p className="mt-3.5 max-w-2xl text-base text-surface-700 sm:text-lg">
-              Search published services, compare broad coverage and verified TrustLink activity, then engage with escrow-protected milestone agreements.
+              Search published services and self-provided provider details. TrustLink does not verify identity, hold funds, or guarantee work quality or completion.
             </p>
           </div>
         </header>

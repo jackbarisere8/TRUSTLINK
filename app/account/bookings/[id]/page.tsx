@@ -4,6 +4,7 @@ import { requireAccountUser } from "@/lib/auth";
 import { marketplaceDb } from "@/lib/db/marketplace";
 import { BookingService, type BookingEventType, type CustomerBookingDetail } from "@/lib/domain/bookings";
 import { dateLabel, money } from "@/lib/format";
+import { TRUST_DISCLOSURES } from "@/lib/trust/disclosures";
 import { CancelBookingForm } from "@/components/customer/cancel-booking-form";
 
 interface PageProps {
@@ -166,7 +167,7 @@ export default async function CustomerBookingDetailPage({ params }: PageProps) {
         <div className="mb-8 rounded-lg border border-amber-300 bg-amber-50 p-5 text-sm text-amber-900">
           <h2 className="font-semibold text-amber-950">Agreement terms prepared for your review</h2>
           <p className="mt-1 leading-relaxed">
-            {detail.providerName} has reviewed your request and prepared final terms for this engagement. Please review the deliverables, milestone price, and schedule below. Accepting terms will confirm the booking and secure escrow protection.
+            {detail.providerName} has reviewed your request and prepared final terms for this engagement. Please review the deliverables, milestone price, and schedule below. Accepting terms confirms the booking and records your agreement. TrustLink does not hold or protect payments.
           </p>
         </div>
       )}
@@ -183,7 +184,7 @@ export default async function CustomerBookingDetailPage({ params }: PageProps) {
             </div>
           )}
           <div className="mt-4">
-            <Link href="/services" className="font-semibold text-teal-800 hover:underline">
+            <Link href="/providers" className="font-semibold text-teal-800 hover:underline">
               Find another provider &rarr;
             </Link>
           </div>
@@ -211,7 +212,7 @@ export default async function CustomerBookingDetailPage({ params }: PageProps) {
             This request reached its expiration window without terms confirmation. You can browse active providers to submit a new request.
           </p>
           <div className="mt-4">
-            <Link href="/services" className="font-semibold text-teal-800 hover:underline">
+            <Link href="/providers" className="font-semibold text-teal-800 hover:underline">
               Browse providers &rarr;
             </Link>
           </div>
@@ -240,6 +241,7 @@ export default async function CustomerBookingDetailPage({ params }: PageProps) {
                 <p className="text-2xl font-bold text-teal-800">
                   {money(detail.linkedJobTerms.price, detail.linkedJobTerms.currency)}
                 </p>
+                <p className="mt-1 max-w-[16rem] text-xs leading-5 text-surface-500">{TRUST_DISCLOSURES.paymentStatusMeaning}</p>
               </div>
             </div>
 

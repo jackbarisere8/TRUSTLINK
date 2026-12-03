@@ -1,3 +1,5 @@
+import { resolveSupabasePublishableKey } from "../supabase-config";
+
 export type AuthConfiguration =
   | { mode: "unconfigured" }
   | { mode: "supabase"; url: string; anonKey: string };
@@ -6,7 +8,7 @@ export type AuthConfiguration =
 export function resolveAuthConfiguration(env: Record<string, string | undefined>): AuthConfiguration {
   if (env.TRUSTLINK_STORAGE !== "supabase") return { mode: "unconfigured" };
   const url = env.NEXT_PUBLIC_SUPABASE_URL;
-  const anonKey = env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  const anonKey = resolveSupabasePublishableKey(env);
   if (!url || !anonKey) throw new Error("Supabase authentication configuration is incomplete.");
   let endpoint: URL;
   try { endpoint = new URL(url); }

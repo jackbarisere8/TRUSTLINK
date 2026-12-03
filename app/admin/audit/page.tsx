@@ -29,7 +29,7 @@ export default async function AuditAdminPage({
       </div>
 
       <p className="mt-2 text-xs text-surface-600">
-        Immutable record of administrative actions, moderation interventions, report triage rulings, and operational changes.
+        Append-only record of administrative actions, moderation interventions, privacy decisions, report triage rulings, and operational changes.
       </p>
 
       {/* Filter / Search Form */}
@@ -56,6 +56,7 @@ export default async function AuditAdminPage({
             <option value="BOOKING">Booking</option>
             <option value="JOB">Transaction</option>
             <option value="EVIDENCE">Evidence</option>
+            <option value="PRIVACY">Privacy</option>
           </select>
         </div>
         <button

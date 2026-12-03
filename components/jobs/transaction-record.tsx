@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { PublicJobProjection } from "@/lib/db/types";
 import { StatusPill } from "@/components/ui/status-pill";
 import { dateLabel, money } from "@/lib/format";
-import { Calendar, RefreshCcw, ShieldAlert, FileText, CheckCircle2 } from "lucide-react";
+import { FileText } from "lucide-react";
 
 type TransactionRecordData =
   | PublicJobProjection
@@ -63,9 +63,9 @@ export function TransactionRecord({
           {/* Service Title */}
           <div className="border-b border-[#E6E0D6] py-7 sm:py-8">
             <p className="font-mono text-2xs font-semibold uppercase tracking-wider text-[#7A8692]">Service</p>
-            <h1 className="page-heading mt-2 text-[2.1rem] sm:text-[2.6rem] font-bold tracking-tight text-[#12181F]">
+            <p className="page-heading mt-2 text-[2.1rem] sm:text-[2.6rem] font-bold tracking-tight text-[#12181F]">
               {record.service}
-            </h1>
+            </p>
           </div>
 
           {/* Current Status */}

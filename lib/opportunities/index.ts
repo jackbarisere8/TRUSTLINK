@@ -37,6 +37,11 @@ export interface Opportunity {
   lastCheckedAt: string;
   status: OpportunityStatus;
   applicationUrl: string;
+  /**
+   * True only for editorial fixtures. A real sourced listing must set this to
+   * false and carry an independently checked source URL and retrieval date.
+   */
+  isSynthetic: boolean;
 }
 
 export const OPPORTUNITY_TYPES: { type: OpportunityType; label: string; badgeClass: string }[] = [
@@ -87,6 +92,7 @@ function syntheticOpportunity(input: SyntheticOpportunityInput): Opportunity {
     lastCheckedAt: "Not applicable",
     status: "UNVERIFIED",
     applicationUrl: "/opportunities",
+    isSynthetic: true,
   };
 }
 

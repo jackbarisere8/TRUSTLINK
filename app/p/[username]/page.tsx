@@ -4,6 +4,7 @@ import { Navbar } from "@/components/navigation/navbar";
 import { Footer } from "@/components/navigation/footer";
 import { getProviderReputation } from "@/lib/reputation";
 import { dateLabel } from "@/lib/format";
+import { TRUST_DISCLOSURES } from "@/lib/trust/disclosures";
 import { exampleRecord } from "@/lib/examples";
 import { BookingRequestForm } from "@/components/provider/booking-request-form";
 import { getCurrentUser } from "@/lib/auth";
@@ -71,9 +72,9 @@ export default async function Page({ params, searchParams }: { params: Promise<{
   const completedCount = example ? 1 : data!.completedJobsCount;
   const onTimeJobsCount = example ? 0 : data!.onTimeJobsCount;
   const onTimeRate = example ? "" : data!.onTimeRate;
-  const averageRating = example ? "4.9" : (data?.averageRating || "—");
-  const reviewCount = example ? 1 : (data?.reviewCount ?? 0);
-  const repeatClientCount = example ? "1" : (data?.repeatClientCount ?? "—");
+  const averageRating = example ? "" : (data?.averageRating || "—");
+  const reviewCount = example ? 0 : (data?.reviewCount ?? 0);
+  const repeatClientCount = example ? "" : (data?.repeatClientCount ?? "—");
   const reviewsList = example ? [] : (data?.reviews ?? []);
   const isCurrentProvider = Boolean(currentUser && data && currentUser.userId === data.profile.userId);
   const feedback = reviewsList.length > 0 ? [] : jobs.filter(job => job.rating || job.comment);
@@ -103,6 +104,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
         worstRating: "1",
       },
     } : {}),
+    ...(example ? { disambiguatingDescription: "Illustrative example profile. Not a live provider, rating, or transaction record." } : {}),
     ...(marketplace.services.length > 0 ? {
       hasOfferCatalog: {
         "@type": "OfferCatalog",
@@ -121,7 +123,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
   };
 
   return <><Navbar/><JsonLd data={jsonLdData}/><main id="main-content" className="shell max-w-4xl pb-20 pt-10 sm:pt-16">
-    {example && <p className="notice mb-8">Illustrative Trust Profile · The person and completed work shown here are examples, not live transaction evidence.</p>}
+    {example && <p className="notice mb-8">{TRUST_DISCLOSURES.syntheticProfile}</p>}
     <header className="border-b border-[#dbe2e3] pb-9">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
@@ -130,7 +132,13 @@ export default async function Page({ params, searchParams }: { params: Promise<{
           {location && <p className="mt-4 text-sm text-surface-600">{location}</p>}
         </div>
         {!example && (
-          <div className="pt-2">
+          <div className="flex flex-wrap items-center gap-2 pt-2">
+            <Link
+              href={`/p/${encodeURIComponent(username)}/passport`}
+              className="rounded border border-teal-700 px-3 py-1.5 text-xs font-semibold text-teal-800 transition-colors hover:bg-teal-50"
+            >
+              Open Skill Passport
+            </Link>
             <ReportButton
               targetType="PROVIDER_PROFILE"
               targetId={username}
@@ -150,7 +158,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
             {reviewCount > 0 ? `★ ${averageRating}` : "No reviews"}
           </p>
           <p className="mt-0.5 text-xs text-surface-600">
-            {reviewCount > 0 ? `${reviewCount} verified ${reviewCount === 1 ? "review" : "reviews"}` : "0 reviews yet"}
+            {reviewCount > 0 ? `${reviewCount} recorded ${reviewCount === 1 ? "review" : "reviews"}` : "0 reviews yet"}
           </p>
         </div>
 
@@ -223,7 +231,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
         <div className="mt-4 rounded-xl border border-surface-200 bg-surface-50/70 p-6 sm:p-8">
           <h3 className="font-semibold text-navy-900">New provider on TrustLink</h3>
           <p className="mt-2 text-sm text-surface-600 max-w-2xl leading-relaxed">
-            No completed transactions recorded yet. {name} is newly active on TrustLink. Public ratings, client reviews, delivery consistency, and repeat-client metrics are earned through completed transactions protected by TrustLink agreements.
+            No completed transactions recorded yet. {name} is newly active on TrustLink. Public ratings, client reviews, delivery consistency, and repeat-client metrics are earned through completed transactions recorded on TrustLink. TrustLink does not independently verify work quality or completion.
           </p>
           <p className="mt-3 text-xs text-surface-500">
             No default five-star rating or fake success claims. Every trust metric is strictly traceable to completed records.

@@ -1,5 +1,7 @@
 # TrustLink V2 integrity audit — 20 September 2026
 
+> **Historical record:** This audit describes the codebase on 20 September 2026. Later phases added email delivery, preferences, an in-app inbox, administrator MFA, shared rate limits, and the privacy workflow. Current boundaries are recorded in `docs/PHASE-25-OPERATIONS-AND-TRUST-BOUNDARIES.md`; this file is not a current capability inventory.
+
 ## Audit baseline, recorded before further changes
 
 Scope: current app, components, services, both repositories, SQL migrations, auth/cookies, evidence routes, persisted reputation and tests. No new product scope or broad visual redesign is authorized by this audit. Experiments remain frozen.
@@ -225,7 +227,7 @@ The local source audit and targeted repairs are complete. Hosted deployment vali
 
 ## Subsequent Phase 20 implementation
 
-`docs/PHASE-20-TRANSACTION-NOTIFICATIONS.md` records the minimal transactional-notification boundary. Acceptance, recorded payment, delivery, revision, dispute and completion events atomically create immutable recipient-role intents; all other events create none. A unique event/recipient key makes the projection retry-safe, and the sixteenth migration backfills historical supported events while rejecting forged event/kind/audience combinations. The local repository derives and validates the same projection inside its atomic writer lock. No email/SMS integration, delivery claim, preference system, read state or social notification center was added. Dynamic verification remains to be recorded for Phases 12 through 20. No hosted project was configured or changed.
+`docs/PHASE-20-TRANSACTION-NOTIFICATIONS.md` records the minimal transactional-notification boundary. Acceptance, recorded payment, delivery, revision, dispute and completion events atomically create immutable recipient-role intents; all other events create none. A unique event/recipient key makes the projection retry-safe, and the sixteenth migration backfills historical supported events while rejecting forged event/kind/audience combinations. The local repository derives and validates the same projection inside its atomic writer lock. At the time of this audit, no email/SMS integration, delivery claim, preference system, read state or social notification center had been added. A later operations pass added the Phase 26 inbox/preferences and Resend delivery worker; see `docs/PHASE-25-OPERATIONS-AND-TRUST-BOUNDARIES.md`. Dynamic verification remains to be recorded for Phases 12 through 20. No hosted project was configured or changed.
 
 `docs/PHASE-21-VALIDATION-ANALYTICS.md` records the minimal validation-analytics boundary. Prompted and unprompted repeat use remain creation-time job classifications linked to the immutable `JOB_CREATED` event; the seventeenth migration and local writer lock prevent missing, repeated or later-edited first-use classification. The administrator report counts accepted unprompted repeats as the primary customer-backed signal, distinct returning providers, unique-transaction lifecycle stages and agreement source channels. It derives those aggregates from existing records without a generic analytics table, page-view writer, tracking identifier or external SDK. Dynamic verification remains to be recorded for Phases 12 through 21. No hosted project was configured or changed.
 

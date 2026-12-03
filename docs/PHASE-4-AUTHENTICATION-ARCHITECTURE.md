@@ -64,4 +64,6 @@ The browser workflow verifies generic rejected-credential handling, provider and
 
 The local fixture does not prove hosted Supabase behavior. Before deployment, configure separate staging and production projects and test real email delivery, confirmation templates, signup, login rejection, access-token expiry, refresh-token rotation, logout, cookie behavior behind the deployed HTTPS proxy, Auth rate limits and operator assignment of administrator `app_metadata`.
 
-Magic-link login, MFA, social login and a custom account-session service are not implemented. Password recovery is implemented. There is no development dashboard bypass and no production-readiness claim without hosted staging verification.
+Magic-link login, MFA, social login and a custom account-session service were not implemented in Phase 4. Password recovery was implemented. There is no development dashboard bypass and no production-readiness claim without hosted staging verification.
+
+> **Update — November 16, 2026:** TOTP MFA is now implemented at `/mfa`, and administrator access requires a verified factor plus an AAL2 session. Magic-link login and social login remain unimplemented. See `docs/PHASE-25-OPERATIONS-AND-TRUST-BOUNDARIES.md`.

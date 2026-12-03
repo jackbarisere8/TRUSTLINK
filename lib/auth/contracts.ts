@@ -4,6 +4,28 @@ export type AuthResult = { ok: true; session: boolean } | { ok: false; reason: A
 export type AuthOperationResult = { ok: true } | { ok: false; reason: AuthFailure };
 export type PasswordRecoverySession = { code: string } | { tokenHash: string };
 
+export type AssuranceLevel = "aal1" | "aal2" | "unknown";
+
+export interface MfaFactor {
+  id: string;
+  friendlyName: string | null;
+  factorType: string;
+  status: "verified" | "unverified";
+}
+
+export interface MfaState {
+  currentLevel: AssuranceLevel;
+  nextLevel: AssuranceLevel;
+  factors: MfaFactor[];
+}
+
+export interface TotpEnrollment {
+  factorId: string;
+  qrCode: string;
+  secret: string;
+  uri: string;
+}
+
 export interface AuthIdentity {
   userId: string;
   email: string;
@@ -19,6 +41,10 @@ export interface AuthProvider {
   updatePassword(password: string): Promise<AuthOperationResult>;
   verifyEmail(tokenHash: string): Promise<boolean>;
   signOut(): Promise<void>;
+  mfaState(): Promise<MfaState>;
+  enrollTotp(friendlyName: string): Promise<{ ok: true; enrollment: TotpEnrollment } | { ok: false; reason: AuthFailure }>;
+  verifyTotp(input: { factorId: string; code: string }): Promise<AuthOperationResult>;
+  unenrollTotp(factorId: string): Promise<AuthOperationResult>;
 }
 
 export const unconfiguredAuthProvider: AuthProvider = {
@@ -30,4 +56,8 @@ export const unconfiguredAuthProvider: AuthProvider = {
   updatePassword: async () => ({ ok: false, reason: "UNAVAILABLE" }),
   verifyEmail: async () => false,
   signOut: async () => undefined,
+  mfaState: async () => ({ currentLevel: "unknown", nextLevel: "unknown", factors: [] }),
+  enrollTotp: async () => ({ ok: false, reason: "UNAVAILABLE" }),
+  verifyTotp: async () => ({ ok: false, reason: "UNAVAILABLE" }),
+  unenrollTotp: async () => ({ ok: false, reason: "UNAVAILABLE" }),
 };

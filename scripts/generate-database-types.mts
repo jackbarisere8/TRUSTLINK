@@ -32,6 +32,10 @@ const migrations = [
   "supabase/migrations/20261015000001_notifications_inbox_delivery.sql",
   "supabase/migrations/20261015000002_trust_profile_reviews_integrity.sql",
   "supabase/migrations/20261016000000_admin_moderation_operations.sql",
+  "supabase/migrations/20261116000000_shared_rate_limits.sql",
+  "supabase/migrations/20261116000001_privacy_requests.sql",
+  "supabase/migrations/20261203000000_request_bound_privacy_deletion.sql",
+  "supabase/migrations/20261203000001_deferred_participant_validation.sql",
 ];
 
 type Column = {

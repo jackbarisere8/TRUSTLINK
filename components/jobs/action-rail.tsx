@@ -1,39 +1,29 @@
 "use client";
 
 import { useState } from "react";
-import { Printer, Share2, Check, ArrowRight, ShieldCheck, Clock, Calendar, RefreshCcw } from "lucide-react";
+import { Printer, Share2, Check, ArrowRight, Clock, Calendar, RefreshCcw } from "lucide-react";
 import type { JobStatus } from "@/lib/db/types";
 import { money, dateLabel } from "@/lib/format";
 
 interface ActionRailProps {
-  publicId: string;
   status: JobStatus;
   price: string;
   currency: string;
   deadline: string;
   revisionsIncluded: number;
-  revisionsUsed: number;
-  isClient: boolean;
-  isProvider: boolean;
   canAccept: boolean;
   providerDisplayName: string;
-  serviceTitle: string;
   onTriggerAction?: (actionName: string) => void;
 }
 
 export function ActionRail({
-  publicId,
   status,
   price,
   currency,
   deadline,
   revisionsIncluded,
-  revisionsUsed,
-  isClient,
-  isProvider,
   canAccept,
   providerDisplayName,
-  serviceTitle,
   onTriggerAction,
 }: ActionRailProps) {
   const [copied, setCopied] = useState(false);
@@ -160,10 +150,11 @@ export function ActionRail({
 
         {/* Quiet Trust Note */}
         <div className="rounded-xl border border-[#E6E0D6]/80 bg-[#F7F4EF] p-4 text-2xs leading-relaxed text-[#5F6B76]">
-          <p className="font-semibold text-[#12181F]">TrustLink Guarantee Standard</p>
+          <p className="font-semibold text-[#12181F]">What this record means</p>
           <p className="mt-1">
-            This record provides an immutable, timestamped ledger of agreed terms, deliveries, and
-            revisions between {providerDisplayName} and the client.
+            This page is a timestamped, append-only history of the terms, deliveries, and revisions
+            exchanged between {providerDisplayName} and the client. It records what participants
+            report; TrustLink does not hold funds or independently verify payment or identity.
           </p>
         </div>
       </aside>

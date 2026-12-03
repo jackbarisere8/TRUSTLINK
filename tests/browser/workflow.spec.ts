@@ -93,20 +93,20 @@ test("provider/client/admin workflow through Supabase adapter and real PostgreSQ
   await expect(publicRecord.getByText("A homepage and a contact page",{exact:true})).toBeVisible();
   await expect(publicRecord.locator("li").filter({hasText:"Homepage"}).first()).toBeVisible();
   await expect(publicRecord.locator("li").filter({hasText:"Contact page"}).first()).toBeVisible();
-  await expect(publicRecord.getByText(/180,000/)).toBeVisible();
-  await expect(publicRecord.getByText("18 Oct 2099",{exact:true})).toBeVisible();
-  await expect(publicRecord.getByText("1 included round",{exact:false})).toBeVisible();
+  await expect(publicRecord.getByText(/180,000/).first()).toBeVisible();
+  await expect(publicRecord.getByText("18 Oct 2099",{exact:true}).first()).toBeVisible();
+  await expect(publicRecord.getByText("1 included round",{exact:false}).first()).toBeVisible();
   await expect(publicRecord.getByRole("link",{name:"Ada Provider",exact:true})).toBeVisible();
-  await expect(publicRecord.getByText("Awaiting acceptance",{exact:true})).toBeVisible();
+  await expect(publicRecord.getByText("Awaiting acceptance",{exact:true}).first()).toBeVisible();
   await expect(publicRecord.getByRole("heading",{name:"Participants",exact:true})).toBeVisible();
-  await expect(publicRecord.getByText("Client acceptance not recorded",{exact:true})).toBeVisible();
+  await expect(publicRecord.getByText("Client acceptance not recorded",{exact:true}).first()).toBeVisible();
   await expect(publicRecord.getByRole("heading",{name:"Transaction history",exact:true})).toBeVisible();
-  await expect(publicRecord.getByText("Record created",{exact:true})).toBeVisible();
-  await expect(publicRecord.getByText("Ready to share",{exact:true})).toBeVisible();
+  await expect(publicRecord.getByText("Record created",{exact:true}).first()).toBeVisible();
+  await expect(publicRecord.getByText("Ready to share",{exact:true}).first()).toBeVisible();
   await expect(publicRecord.getByRole("heading",{name:"Next step",exact:true})).toBeVisible();
-  const agreementText=await publicRecord.locator(".public-agreement").innerText();
+  const agreementText=(await publicRecord.locator(".public-agreement").innerText()).toLowerCase();
   let previousPosition=-1;
-  for(const label of ["Provider","Audit workflow website","Current status","Agreed terms","Agreed fee","Deadline","Deliverables","Revision terms","Participants","Transaction history","Next step"]){
+  for(const label of ["provider","audit workflow website","current status","agreed scope","agreed fee","deadline","deliverables","revision terms","participants","transaction history","next step"]){
     const position=agreementText.indexOf(label,previousPosition+1);
     expect(position,`${label} should follow the preceding agreement detail`).toBeGreaterThan(previousPosition);
     previousPosition=position;
@@ -116,21 +116,22 @@ test("provider/client/admin workflow through Supabase adapter and real PostgreSQ
   await publicRecord.setViewportSize({width:390,height:900});
   await publicRecord.screenshot({path:"test-results/public-transaction-390.png",fullPage:true});
   await publicRecord.setViewportSize({width:1280,height:900});
-  await expect(publicRecord).toHaveTitle(/Audit workflow website.*Ada Provider.*TrustLink/);
+  await expect(publicRecord).toHaveTitle(/TrustLink Agreement Record/);
   const publicMetadata=await publicRecord.evaluate(()=>({
     description:document.querySelector('meta[name="description"]')?.getAttribute("content")||"",
     openGraphTitle:document.querySelector('meta[property="og:title"]')?.getAttribute("content")||"",
   }));
-  expect(publicMetadata.description).toContain("Audit workflow website");expect(publicMetadata.description).toContain("Ada Provider");expect(publicMetadata.openGraphTitle).toContain("Audit workflow website");expect(publicMetadata.openGraphTitle).toContain("Ada Provider");
+  expect(publicMetadata.description).toContain("agreement terms");expect(publicMetadata.openGraphTitle).toBe("TrustLink Agreement Record");
+  expect(publicMetadata.description).not.toContain("Audit workflow website");expect(publicMetadata.description).not.toContain("Ada Provider");expect(publicMetadata.openGraphTitle).not.toContain("Ada Provider");
   const publicHtml=await publicRecord.content();expect(publicHtml).not.toContain("clientActionTokenHash");expect(publicHtml).not.toContain("private-client@example.test");expect(publicHtml).not.toContain("Private Client Name");
   await publicContext.close();
   const clientContext=await browser.newContext({baseURL:"http://127.0.0.1:3001"});const client=await clientContext.newPage();client.on("pageerror",e=>errors.push(e.message));
   await client.goto(invite);await expect.poll(()=>new URL(client.url()).hash).toBe("");
-  const acceptButton=client.getByRole("button",{name:"Review & accept terms"});await expect(acceptButton).toBeVisible();
+  const acceptButton=client.getByRole("button",{name:"Review & accept terms",exact:true});await expect(acceptButton).toBeVisible();
   expect(await client.content()).not.toContain(new URL(invite).hash.slice(1));await acceptButton.click();
   await client.getByLabel("Your name or organization").fill("Private Client Name");await client.getByLabel("Your email").fill("private-client@example.test");await client.getByRole("checkbox").check();await client.getByRole("button",{name:"Confirm acceptance"}).click();
-  await expect(client.getByText("Accepted",{exact:true})).toBeVisible();
-  await expect(client.getByText("Guest participant",{exact:true})).toBeVisible();await expect(client.getByText("Self-provided contact details",{exact:true})).toBeVisible();
+  await expect(client.getByText("Accepted",{exact:true}).first()).toBeVisible();
+  await expect(client.getByText("Guest participant",{exact:true}).first()).toBeVisible();await expect(client.getByText("Self-provided contact details",{exact:true}).first()).toBeVisible();
   const outsiderContext=await browser.newContext({baseURL:"http://127.0.0.1:3001"});const outsider=await outsiderContext.newPage();
   const wrongOriginClaim=await outsider.request.post("/api/client-capability/"+publicId,{data:{token:new URL(invite).hash.slice("#invite=".length)},headers:{Origin:"https://wrong-origin.test"}});expect(wrongOriginClaim.status()).toBe(403);
   await outsider.goto(publicPath);await expect(outsider.getByRole("button",{name:/accept|approve|record payment/i})).toHaveCount(0);
@@ -141,7 +142,7 @@ test("provider/client/admin workflow through Supabase adapter and real PostgreSQ
   await provider.getByRole("button",{name:"Record payment received",exact:true}).click();
   await expect(provider.getByRole("region",{name:"Transaction actions"}).getByText("₦180,000",{exact:true})).toBeVisible();
   await provider.getByRole("button",{name:"Confirm payment received",exact:true}).click();
-  const paymentSection=provider.getByRole("heading",{name:"Recorded payment",exact:true}).locator("..");await expect(paymentSection).toBeVisible();
+  const paymentSection=provider.getByRole("heading",{name:"Recorded payment",exact:true}).locator("xpath=ancestor::section");await expect(paymentSection).toBeVisible();
   await expect(paymentSection.getByText("Payment verification",{exact:true})).toBeVisible();await expect(paymentSection.getByText("Not available",{exact:true})).toBeVisible();
   await expect(paymentSection.getByText("₦180,000",{exact:true})).toBeVisible();
   await provider.getByRole("button",{name:"Start work",exact:true}).click();await provider.getByRole("button",{name:"Submit delivery",exact:true}).click();
@@ -194,7 +195,7 @@ test("provider/client/admin workflow through Supabase adapter and real PostgreSQ
   const cookie=(await clientContext.cookies()).find(c=>c.name==="tl_client_"+publicId)!;const evidenceCookie=(await clientContext.cookies()).find(c=>c.name==="tl_client_evidence_"+jobId)!;
   for(const scopedCookie of [cookie,evidenceCookie]){expect(scopedCookie.httpOnly).toBe(true);expect(scopedCookie.secure).toBe(true);expect(scopedCookie.sameSite).toBe("Lax");}
   expect(cookie.path).toBe(publicPath);expect(evidenceCookie.path).toBe("/api/evidence/"+jobId);
-  await provider.getByRole("button",{name:"Revoke client access",exact:true}).click();await confirm(provider);
+  await provider.getByRole("region",{name:"Transaction actions"}).getByRole("button",{name:"More options",exact:true}).click();await provider.getByRole("button",{name:"Revoke client access",exact:true}).click();await confirm(provider);
   await client.reload();await expect(client.getByText("You are viewing the public agreement.",{exact:false})).toBeVisible();await expect(client.getByRole("heading",{name:"Participants",exact:true})).toBeVisible();await expect(client.locator("#transaction-participants-heading")).toHaveCount(0);
   await provider.getByRole("button",{name:"Replace client link",exact:true}).click();await confirm(provider);const reissued=await provider.getByLabel("Private client link").inputValue();
   await client.goto(reissued);await expect(client.getByText("Client review",{exact:true})).toBeVisible();
@@ -348,7 +349,7 @@ test("published provider discovery supports server filters and transient nearby 
   await page.goto("/providers?q=website&category=technology-digital&state=NG025&lga=NG025011&remote=1&date=2026-10-05");
   await expect(page.getByRole("heading",{name:"Business website development",exact:true})).toBeVisible();
   const discoveryCard=page.locator("article").filter({hasText:"Discovery Studio"});
-  await expect(discoveryCard.getByText("Availability checked",{exact:true})).toBeVisible();
+  await expect(discoveryCard.getByText("Available",{exact:true})).toBeVisible();
   await expect(discoveryCard.getByRole("link",{name:"View profile",exact:false})).toHaveAttribute("href","/p/discovery-studio");
   const publicHtml=await page.locator("main").innerHTML();
   for(const privateName of ["origin_latitude","origin_longitude","private_address"])expect(publicHtml).not.toContain(privateName);
@@ -357,7 +358,7 @@ test("published provider discovery supports server filters and transient nearby 
   await page.getByRole("button",{name:"Use my location",exact:true}).click();
   await expect(page.getByText(/provider services? within 5 km/)).toBeVisible();
   await expect(page.getByRole("heading",{name:"Business website development",exact:true})).toBeVisible();
-  await expect(page.getByText(/km away/)).toBeVisible();
+  await expect(page.getByText(/\d+\.\d km/)).toBeVisible();
   expect(page.url()).not.toMatch(/latitude|longitude|6\.6018|3\.3515/);
 });
 

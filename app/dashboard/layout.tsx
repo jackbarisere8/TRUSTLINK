@@ -22,6 +22,7 @@ export default async function Layout({ children }: { children: React.ReactNode }
             <Link className="py-2 hover:text-teal-800" href="/dashboard/services">Services</Link>
             <Link className="py-2 hover:text-teal-800" href="/dashboard/availability">Availability</Link>
             <Link className="py-2 hover:text-teal-800" href="/dashboard/profile">Profile</Link>
+            <Link className="py-2 hover:text-teal-800" href={`/p/${encodeURIComponent(user.username)}/passport`}>Skill Passport</Link>
             <Link className="py-2 hover:text-teal-800 flex items-center gap-1.5" href="/account/notifications">
               Notifications
               {unreadCount > 0 && (

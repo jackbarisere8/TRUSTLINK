@@ -16,13 +16,16 @@ export async function getProviderProfileMetadata(username: string): Promise<Meta
   const name = example ? "Amaka Okafor" : data!.profile.displayName;
   const headline = example ? exampleRecord.provider.headline : data?.providerProfile?.headline || "";
   const title = `${name} — Trust Profile | TrustLink`;
-  const description = headline
-    ? `${headline}. Verified transaction history and client reviews for ${name} on TrustLink.`
-    : `Verified transaction history and client reviews for ${name} on TrustLink.`;
+  const description = example
+    ? `Illustrative example profile for ${name} on TrustLink. Not a live provider and not transaction evidence.`
+    : headline
+      ? `${headline}. Recorded transaction history and client reviews for ${name} on TrustLink.`
+      : `Recorded transaction history and client reviews for ${name} on TrustLink.`;
 
   return {
     title,
     description,
+    ...(example ? { robots: { index: false, follow: false } } : {}),
     alternates: {
       canonical: `/p/${encodeURIComponent(username)}`,
     },

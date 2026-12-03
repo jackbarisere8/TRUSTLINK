@@ -19,7 +19,7 @@ export function ApprenticeshipBridge({ careerTitle, careerSlug }: { careerTitle?
           </div>
           <span className="text-2xs text-surface-400 font-mono flex items-center gap-1.5">
             <ShieldCheck className="size-3 text-teal-400" aria-hidden="true" />
-            Formalize learning into verified history
+            Turn practice into a recorded history
           </span>
         </div>
 
@@ -27,8 +27,8 @@ export function ApprenticeshipBridge({ careerTitle, careerSlug }: { careerTitle?
           From practical blueprints to supervised mastery.
         </h3>
         <p className="mt-3 max-w-2xl text-xs sm:text-sm text-surface-300 leading-relaxed">
-          In Nigeria’s skilled economy, real craftsmanship is forged under experienced master artisans and technical leads. 
-          When you complete practice blueprints on TrustLink, you can formalize your apprenticeship under a verified master provider with structured milestones, photographic evidence, and verifiable completion records.
+          In Nigeria’s skilled economy, real craftsmanship is forged under experienced master artisans and technical leads.
+          When you complete practice blueprints on TrustLink, you can record an apprenticeship with a master provider using structured milestones, photographic evidence, and timestamped completion records. TrustLink does not verify the master’s identity or the quality of supervision.
         </p>
 
         {/* 4 Steps Handoff Flow */}

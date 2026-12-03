@@ -2,6 +2,8 @@
 
 Implemented for the request to continue with Phase 20 on September 27, 2026. This phase replaces the notification stub with the minimum reliable architecture tied to real transaction events. It does not add an external sender, social feed, notification bell, read counters, preferences or background worker.
 
+> **Update — November 16, 2026:** A later operations pass added the Phase 26 in-app inbox/preferences/`email_deliveries` queue, a Resend HTTP sender, and a protected ten-minute operations worker. See `docs/PHASE-25-OPERATIONS-AND-TRUST-BOUNDARIES.md`. The intent contract in this document is unchanged; delivery remains separate from the immutable intent.
+
 ## Event contract
 
 `lib/notifications/index.ts` is the application mapping from immutable trust events to notification intents:
@@ -27,9 +29,9 @@ The local repository creates the same intents while holding its exclusive writer
 
 ## Delivery boundary
 
-An intent means that a real transaction event should be communicated to a recipient role. It does not mean an email, SMS, push message or in-product alert was sent. The repository rules currently prohibit adding another provider credential, and Phase 20 does not select a delivery channel. Consequently this phase adds no environment variable, recipient address snapshot, provider message ID, attempt counter or sent/delivered status.
+An intent means that a real transaction event should be communicated to a recipient role. It does not mean an email, SMS, push message or in-product alert was sent. Phase 20 itself selected no delivery channel and added no environment variable, recipient address snapshot, provider message ID, attempt counter or sent/delivered status.
 
-A future channel must resolve the intended participant through an authorized server process, use the immutable event as its idempotency source, and record delivery semantics separately only when a concrete provider and operational retry policy are approved.
+The later operations pass now resolves an authorized recipient through the Phase 26 delivery queue, uses a stable per-delivery Resend idempotency key, and records provider acceptance separately from intent creation. A queued delivery is never reported as sent unless Resend returns a 2xx response. Missing `RESEND_API_KEY` or `TRUSTLINK_EMAIL_FROM` leaves the queue unsent and the operations route reports `not_configured`.
 
 ## Verification boundary
 

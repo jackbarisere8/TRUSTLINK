@@ -3,8 +3,17 @@
 -- Conforms to ARCHITECTURE.md, AGENT.md, and TRUSTLINK-SOURCE-REVIEW-v1
 -- ============================================================================
 
--- Enable UUID extension
-CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
+-- Keep the legacy UUID function name used by later schema and privilege
+-- migrations while relying on PostgreSQL's built-in UUID generator. Hosted
+-- Supabase installs uuid-ossp into the `extensions` schema, which is not in
+-- every migration connection's search_path.
+CREATE OR REPLACE FUNCTION public.uuid_generate_v4()
+RETURNS uuid
+LANGUAGE sql
+VOLATILE
+PARALLEL SAFE
+SET search_path = pg_catalog
+AS $$ SELECT gen_random_uuid(); $$;
 
 -- ----------------------------------------------------------------------------
 -- 1. Profiles & Provider Profiles
