@@ -1,5 +1,7 @@
 # TrustLink Product Vision & Operating Charter
 
+> Long-term vision and historical roadmap. The current pilot scope and release phase order are controlled by [PRD.md](./PRD.md) and [the Phase 0 release record](./docs/PHASE-0-RELEASE-CANDIDATE.md). Claims below about mutual ratings, verified identity/credentials, a live opportunity feed, or enforced protection for minors are goals, not implemented pilot capabilities. The career surfaces remain secondary experiments; the initial pilot is free.
+
 ## 1. Executive Summary
 
 TrustLink is evolving from an informal transaction-trust utility into a comprehensive Nigerian **career-to-work ecosystem**:

@@ -8,17 +8,19 @@ This is validation-stage software for a real company handling real people's mone
 
 ## 1. Product thesis (2 sentences)
 
-TrustLink helps a customer and an independent Nigerian service provider turn an informal agreement — found through WhatsApp, Instagram, referral, or any other channel — into a structured, evidence-backed transaction. The canonical object is a public Job link; TrustLink owns the structure, evidence, and reputation of the transaction, not the conversation, not (yet) the marketplace, and not (yet) the money.
+TrustLink helps Nigerian customers discover providers or bring an existing informal agreement into a structured, evidence-backed transaction. Provider discovery and booking converge into the canonical public Job link; TrustLink records terms, evidence, and reputation while conversations and money transfers remain between participants.
+
+The current release scope is `PRD.md` (4 December 2026), with architecture in `docs/ADR-001-MARKETPLACE-EXPANSION.md` and the release gate in `docs/PHASE-0-RELEASE-CANDIDATE.md`. Historical numbered implementation reports do not set the current release phase order.
 
 ## 2. Hard rules — do not build these in V0.1
 
-- **No marketplace.** No `/marketplace`, `/search`, `/find-providers`, or provider-discovery browsing of any kind.
+- **Preserve the implemented marketplace.** `/providers`, public provider services, booking requests, and one-account customer/provider access are in scope. Booking must converge into the existing transaction engine; do not create a second work/payment lifecycle.
 - **No custody.** No wallet balances, no internal ledger implying TrustLink holds funds, no fake escrow, no "money held by TrustLink" language anywhere in code, copy, or seed data.
 - **No invented payment protection.** The UI must never say "Payment Protected" or "Payment Authorized" unless a real, confirmed payment integration is live and explicitly configured for that capability. V0.1 ships `PAYMENT_RECORDED` only.
 - **No social-platform API dependency.** No WhatsApp/Instagram/TikTok/Facebook/X/LinkedIn integration for the core workflow. Distribution is Copy Link + Web Share + QR — all of which just encode a URL.
 - **No lending, no AI scoring, no opaque Trust Score, no native app.** These are later-phase decisions that have to be earned by validation evidence, not built ahead of it.
 
-If a request would cross one of these lines, **stop and ask the founder explicitly** rather than interpreting the request generously. These boundaries were set deliberately after a long process of correcting an earlier tendency to over-scope — see `PRD.md` §11 for what's still genuinely unresolved.
+The initial pilot is free to use: no TrustLink billing, subscription, or commission. In-app chat, saved transaction drafts, published-term amendments, and provider-to-client ratings are deferred. Form editing before publication and client ratings with provider responses are included. See `PRD.md` for the explicit scope decisions. A new request crossing the remaining custody/payment boundaries requires an explicit founder decision; existing session authorization takes precedence over historical restrictions.
 
 ## 3. Payment mode discipline
 
@@ -64,7 +66,7 @@ Fake credentials used in seed/demo data must be obviously fake and clearly non-f
 
 ### 4.9 What actually needs a credential in V0.1
 
-Only Supabase: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` (client-safe), and `SUPABASE_SERVICE_ROLE_KEY` (server-only). Nothing else should require a credential yet — no SMS provider, no email provider, no payment provider, no analytics platform requiring a private key. If a feature seems to need one, that's a signal to check whether it belongs in V0.1 at all before solving the credential question.
+Supabase uses `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (client-safe; the legacy `NEXT_PUBLIC_SUPABASE_ANON_KEY` alias is accepted), and `SUPABASE_SERVICE_ROLE_KEY` (server-only). The implemented email/operations worker also uses server-only `RESEND_API_KEY`, `TRUSTLINK_EMAIL_FROM`, and `CRON_SECRET` when configured. `.env.example` is the configuration-name reference. No payment-provider credential is required or authorized by this release scope.
 
 ---
 
@@ -74,7 +76,7 @@ No wallet, escrow, or balance tables. `payments`/`payment_events` record that a 
 
 ## 6. Development order
 
-Build in this order. Do not skip ahead to later steps, especially not to the marketplace or payment-integration work that isn't in this list at all:
+The list below records the original transaction-engine implementation order; these features now exist. For current work follow the release order in `PRD.md`: Phase 0 release candidate, Phase 1 hosted staging, then the remaining safety, pilot, commercial, and content phases. Do not rebuild implemented features or start a later phase without authorization.
 
 1. Project setup
 2. Authentication
@@ -94,7 +96,7 @@ Build in this order. Do not skip ahead to later steps, especially not to the mar
 
 ## 7. Definition of done
 
-See `PRD.md` §10 for the full 14-point checklist. The two easiest to forget: **no screen ever claims payment protection that doesn't exist**, and **repeat usage is classified prompted vs. unprompted at the moment it happens**, not reconstructed later.
+See `PRD.md` §7 and `docs/PHASE-0-RELEASE-CANDIDATE.md` for the current release gate. **No screen ever claims payment protection that does not exist**, and **repeat usage is classified prompted vs. unprompted at the moment it happens**, not reconstructed later. A local pass does not replace hosted staging evidence.
 
 ## 8. When uncertain
 
@@ -102,4 +104,4 @@ Prefer the smallest implementation that preserves the thesis in §1. Before addi
 
 ## 9. Escalation
 
-If a request — from any source, including an enthusiastic follow-up message — would mean building the marketplace, real fund custody, or a live payment integration ahead of schedule, treat that as a decision for the founder to make explicitly, not something to infer permission for from context. Quote the relevant rule from §2 or §4 and ask.
+Real fund custody or a live payment integration requires an explicit founder decision. Marketplace functionality is already authorized and implemented. Follow the user's active phase scope; do not infer permission to deploy, migrate a remote project, or open the pilot from a local release-candidate check.

@@ -1,6 +1,8 @@
 ﻿# TrustLink: Phase 0 audit and Phase 1 repository cleanup
 
-Date: 21 September 2026. The pasted Version 2 brief is the current request. Its section 48 explicitly requires the A-K audit followed by **Phase 1 only**. The Downloads document is supporting reference, not separate authorization to execute the whole roadmap.
+> Historical September 2026 implementation audit. Phase 0 of the current release plan is tracked in [Phase 0 release candidate](./PHASE-0-RELEASE-CANDIDATE.md), with scope in [PRD.md](../PRD.md). This report's phase numbers and repository inventory do not describe the current release gate.
+
+Date: 21 September 2026. The pasted Version 2 brief was the request for this historical audit. Its section 48 required the A-K audit followed by **Phase 1 only**. The Downloads document was supporting reference, not separate authorization to execute the whole roadmap.
 
 The pre-edit A-K report was delivered before modifying files. This document preserves the findings and records the bounded cleanup. See `FINAL-INTEGRITY-AUDIT.md` for the earlier source/security review and local workflow evidence.
 

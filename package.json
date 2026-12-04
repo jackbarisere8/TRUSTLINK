@@ -6,6 +6,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",
+    "release:check": "node --import tsx scripts/check-release-candidate.mts",
     "db:types": "node --import tsx scripts/generate-database-types.mts",
     "db:types:check": "node --import tsx scripts/generate-database-types.mts --check",
     "supabase:hosted:preflight": "node --env-file=.env.local --import tsx scripts/hosted-supabase-preflight.mts",

@@ -18,15 +18,15 @@ export default function TermsPage() {
           <div className="border-b border-surface-100 pb-6">
             <p className="eyebrow mb-2">Legal & Operating Guidelines</p>
             <h1 className="font-sans text-3xl sm:text-4xl font-normal">Terms of Service</h1>
-            <p className="text-surface-500 text-xs mt-2">Last updated: September 2026</p>
+            <p className="text-surface-500 text-xs mt-2">Last updated: December 4, 2026</p>
           </div>
 
           <div className="space-y-6 text-sm text-surface-600 leading-relaxed">
             <section className="space-y-2">
               <h2 className="text-base font-bold text-navy-900">1. Nature of the TrustLink Service</h2>
               <p>
-                TrustLink is a transaction-trust and agreement-recording utility designed for independent
-                service providers and their clients in Nigeria. TrustLink facilitates clarity by providing a structured
+                TrustLink helps customers discover independent service providers in Nigeria and record agreements,
+                including agreements brought from other channels. TrustLink provides a structured
                 environment to record agreed scopes of work, prices, deadlines, deliverables, and revision parameters.
               </p>
             </section>
@@ -67,6 +67,25 @@ export default function TermsPage() {
               <p>
                 Users must provide truthful identity details. TrustLink reserves the right to suspend or terminate
                 accounts found engaging in fraudulent representations, fabricated transaction evidence, or harassment.
+              </p>
+            </section>
+
+            <section className="space-y-2">
+              <h2 className="text-base font-bold text-navy-900">6. Initial Pilot Fees</h2>
+              <p>
+                TrustLink is free to use during the initial pilot. TrustLink does not charge a subscription,
+                per-job fee, or commission. The provider&apos;s agreed service fee still applies and is paid
+                directly between the participants. Any future TrustLink charges will be disclosed before they apply.
+              </p>
+            </section>
+
+            <section className="space-y-2">
+              <h2 className="text-base font-bold text-navy-900">7. Communication & Feedback</h2>
+              <p>
+                Participants communicate through their own channels. TrustLink does not provide in-app chat
+                or retain those external conversations. Relevant delivery notes and dispute evidence can be
+                attached to the transaction. After completion, the client may leave one rating and comment;
+                the provider may respond. Providers do not rate clients in this pilot.
               </p>
             </section>
           </div>

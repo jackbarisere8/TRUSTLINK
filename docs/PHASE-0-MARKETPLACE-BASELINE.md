@@ -1,5 +1,7 @@
 # Phase 0: Marketplace expansion baseline and readiness audit
 
+> Historical marketplace implementation baseline. For Phase 0 of the current release plan, use [Phase 0 release candidate](./PHASE-0-RELEASE-CANDIDATE.md) and the current [PRD](../PRD.md). The counts, uncommitted-tree descriptions, missing-credential statements, and unresolved PRD mismatch below describe earlier source states. They do not establish the current release gate.
+
 ## Current revalidation — 2 December 2026
 
 This section is the current Phase 0 snapshot and supersedes the October 2026 counts and readiness statements below. The older audit remains as a dated record of its earlier repository state.

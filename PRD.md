@@ -1,121 +1,98 @@
-# TrustLink Web — PRD v0.1
+﻿# TrustLink Web - Pilot release PRD
 
-**Status:** Pre-MVP, post-validation-planning. Payment custody (Assumption #1) unresolved — see `docs/trustlink-psp-interview-script-v2.md`.
+**Scope baseline:** 4 December 2026. Replaces the original transaction-only V0.1 scope.
+**Status:** Local release candidate; hosted staging and launch gates remain open.
 **Owner:** Founder
-**Read alongside:** `ARCHITECTURE.md`, `AGENT.md`
-
----
+**Read alongside:** `AGENT.md`, `ARCHITECTURE.md`, `docs/ADR-001-MARKETPLACE-EXPANSION.md`, and `docs/PHASE-0-RELEASE-CANDIDATE.md`.
 
 ## 1. Product summary
 
-TrustLink turns an informal Nigerian service agreement — usually already negotiated on WhatsApp, Instagram, or in person — into a structured, shareable transaction: identity, scope, price, deadline, delivery evidence, dispute handling, and a reputation record.
+TrustLink helps Nigerian customers discover independent service providers and turn proposed work into a structured, shareable transaction record. A provider can also create a transaction for an agreement reached through WhatsApp, Instagram, referral, or another external channel.
 
-TrustLink does not create the customer relationship. It formalizes one that already exists. The canonical object is the **Job**, represented by a public URL (`trustlink.ng/j/[id]`) that works in a browser with no login and no app install.
+Both paths converge into the same **transaction** (called a Job in code), with a public agreement at `/j/[publicId]`. Scope, fee, deadline, revision allowance, acceptance, payment reports, delivery, disputes, completion, and eligible feedback belong to that transaction. A booking request is an inquiry awaiting exact final terms; it is not a second work or payment lifecycle.
 
-## 2. The problem
+## 2. Users and accounts
 
-A provider and a customer who don't fully trust each other need to transact. Today that happens through fragmented channels — WhatsApp, voice notes, bank transfers, screenshots — with no structure, no record, and no accountable process when something goes wrong.
+- **Customer/client:** discovers providers, requests work, reviews final terms, and follows the transaction. Marketplace booking requires an account; a direct-link client can act through a scoped guest capability.
+- **Provider:** uses the same account identity with an optional provider workspace, published services, availability, requests, and transactions.
+- **Administrator:** handles moderation, disputes, audit records, and privacy requests. Administrator access requires trusted role metadata, a verified TOTP factor, and an AAL2 session.
 
-## 3. Users
+Provider identity, qualifications, location, and contact details are self-provided unless a specific implemented verification says otherwise. Email confirmation or a completed transaction does not verify professional credentials or work quality.
 
-- **Provider** — independent professional (IT, design, dev, photo/video, digital marketing) who already has clients.
-- **Client** — the person or business hiring the provider. Must be able to use the core flow without installing anything.
-- **Admin** — TrustLink operator; reviews disputes, manages users, reads trust events.
+## 3. Pilot scope
 
-A single person may act as both provider and client over time — do not force a permanent role.
+### Included
 
-## 4. Scope
+- Signup, email confirmation, login, password recovery, account settings, and provider onboarding.
+- Provider discovery at `/providers`, public profiles at `/p/[username]`, services, service areas, availability, and publication/moderation controls.
+- Nigeria-wide State and LGA/Area Council references and optional location-based search.
+- Booking requests, provider inbox, final-terms preparation, slot holds, expiry/cancellation, and conversion into one canonical transaction.
+- Direct transaction creation with editable form fields, agreement preview, explicit confirmation, and a shareable client link.
+- Exact client acceptance, immutable published terms, provider payment reports, work, private delivery/evidence, revision requests, approval, completion, and structured disputes.
+- One eligible client rating per completed transaction, optional client comment, and a provider response. Trust Profiles derive their statistics from recorded work.
+- Customer booking/transaction views, provider workspaces, administrator moderation, and privacy export/deletion workflows.
+- Append-only transaction/booking events, explicit source-channel and prompted/unprompted repeat-use capture, notification inbox, and configured email/operations-worker code.
 
-### In scope for V0.1
+These are source scope statements. Hosted behavior must pass Phase 1 before the pilot opens; inclusion does not claim that every external service is operational.
 
-- Provider signup, profile, Trust Profile (transparent stats, no opaque score)
-- Create Job (scope, price, deadline, revisions, cancellation terms, source channel)
-- Public Job Page (no login required)
-- Client acceptance flow
-- Job workspace: timeline, messages, delivery, revisions
-- Structured dispute flow with evidence upload
-- Completion + mutual reviews
-- Append-only `trust_events` ledger
-- Minimal admin console (users, jobs, disputes, events)
-- Nigeria-wide data model (no city hard-coding)
-- Channel-agnostic distribution (`source_channel` metadata, Copy Link, Web Share, QR)
-- Analytics instrumented specifically to distinguish **prompted vs. unprompted repeat use**
+### Explicit release decisions
 
-### Explicitly out of scope for V0.1
-
-- Marketplace / provider search / discovery (`/marketplace`, `/search`, `/find-providers` do not exist yet)
-- Wallet, TrustLink-held balances, or any internal ledger implying TrustLink holds customer money
-- Real payment-provider integration (Paystack/Flutterwave or otherwise) beyond an inert interface stub
-- `FUNDS_PROTECTED` or `PAYMENT_AUTHORIZED` as active, reachable states
-- Native mobile app
-- Social-platform API integrations (WhatsApp/Instagram/TikTok/etc.) for the core workflow
-- Lending or any financial product beyond transaction recording
-- AI scoring, matching, or pricing intelligence
-- Multi-language support beyond English
-
-## 5. Core object: the Job
-
-Everything attaches to a Job: provider, client, service, scope, price, deadline, milestones, revisions, payment state, delivery, evidence, messages, disputes, outcome, reputation event. The profile is a derived view of completed Jobs, not the primary object.
-
-## 6. User journeys
-
-**Provider:** sign up → verify identity → create profile → create Job → define scope/price/deadline → generate link → share anywhere.
-
-**Client:** open link → review provider + agreement → accept → payment step (recorded, not protected, in V0.1) → transaction begins.
-
-**During work:** in progress → messages → evidence → delivery.
-
-**Completion:** delivery submitted → client review → approve or request revision → completed → reputation event.
-
-## 7. Page requirements (brief)
-
-- **Landing** — headline "Turn any deal into a trusted transaction," before/after framing, 4-step how-it-works, no payment-protection claims.
-- **Provider dashboard** — active/recent/completed jobs, Trust Profile summary, create-job CTA.
-- **Create Job** — service, category, scope, price (NGN default), deadline, revisions, cancellation terms, source channel, payment mode (only the currently-active mode is selectable).
-- **Agreement preview** — full terms + explicit "I confirm these terms are accurate" before publish.
-- **Public Job Page** — the highest-priority page in the product. Must load without login, work on a slow mobile connection, and carry Open Graph metadata for when it's shared. Sections: provider, service, scope, price, deadline, payment state, Trust Profile, agreement, primary action.
-- **Job workspace** — status, agreement, timeline, messages, delivery, dispute entry point.
-- **Dispute flow** — labeled "Open Transaction Dispute," not "report user." Category + description + evidence.
-- **Completion/reviews** — mutual 1–5 rating + repeat-hire question.
-- **Admin** — users, jobs (filterable by state), disputes (open/under review/resolved), read-only trust-event timeline.
-
-## 8. Payment mode discipline
-
-Three possible modes exist architecturally; **only one is active in V0.1**:
-
-| Mode | UI copy | V0.1 status |
+| Question | Initial pilot decision | Existing behavior and limit |
 |---|---|---|
-| A — Protected funds | "Payment Protected" | Not built. Requires confirmed PSP capability. |
-| B — Authorize/capture | "Payment Authorized" | Not built. Requires confirmed NGN-capable mechanism. |
-| C — No-custody | "Payment Recorded" | **Active.** |
+| In-app chat | Deferred beyond this MVP | Participants use their own communication channels. TrustLink records terms, lifecycle events, delivery/revision notes, and dispute evidence; it does not store a general chat history. |
+| Draft editing | Edit before publishing; persistent draft editor deferred | The creation form and preview's **Edit terms** action allow changes before submission. Creation publishes directly into `SENT`. `DRAFT` is reserved; there is no saved draft, autosave, or published-term amendment flow. Incorrect unaccepted terms require cancellation and a replacement record. Accepted terms remain immutable. |
+| Provider reviews of clients / mutual ratings | Deferred beyond this MVP | The authorized client may rate a provider after completion. A provider response is a reply, not a second rating. No repeat-hire survey is required; repeat-client activity is derived from recorded transactions. |
+| Initial pilot fees | Free use of TrustLink | No TrustLink subscription, per-job charge, commission, credit purchase, or billing flow. The provider's agreed service fee still applies and is paid directly between participants. Any later commercial model requires a separate Phase 4 decision and disclosure before charging. |
 
-The UI must never display a capability the active payment provider doesn't actually have. See `AGENT.md` for the hard rule against inventing `FUNDS_PROTECTED`.
+### Outside this release
 
-## 9. Data to capture
+- Chat, persistent transaction drafts, published agreement editing, mutual ratings, and billing, as specified above.
+- Wallets, custody, escrow, payment processing, bank-transfer verification, protected funds, authorize/capture, and automated refunds.
+- Social-platform API dependencies, native apps, lending, opaque trust scores, and AI pricing/matching.
+- A live TrustLink jobs board, independent credentials/certificates, verified age enforcement, or verified professional identity.
+- New career, learning, opportunity, and Skill Passport functionality. Existing career surfaces remain secondary experiments; opportunity cards are labelled synthetic examples/external portal links, and the Passport summarizes TrustLink-recorded activity.
 
-- `source_channel` on every Job (WhatsApp, Instagram, Facebook, TikTok, X, LinkedIn, Telegram, SMS, Email, QR, Referral, Direct, Other) — metadata, not a dependency.
-- National fields: `country`, `state`, `city`, `service_area` on providers; `provider_location`, `client_location`, `job_location` on jobs.
-- Repeat-use classification: `PROMPTED` vs `UNPROMPTED`. This is the single most important validation signal and must not be inferred after the fact — capture it at the moment of the repeat action.
+## 4. Core journeys
 
-## 10. Definition of done
+**Direct agreement:** provider account/profile -> fill and edit terms -> preview -> confirm/publish -> share scoped client link -> client reviews and accepts exact terms.
 
-1. Provider can create an account and profile.
-2. Provider can create a Job; a unique public URL is generated.
-3. The public URL works without login, on mobile.
-4. Client can review and accept the agreement.
-5. Provider can mark work started and submit delivery.
-6. Client can request revision, approve, or open a dispute.
-7. Admin can review and resolve a dispute.
-8. Job can reach `COMPLETED`.
-9. A `trust_events` record is created for every major transition.
-10. Provider reputation stats update from completed Jobs.
-11. `source_channel` is captured on every Job.
-12. Repeat usage is classified prompted/unprompted.
-13. No screen ever claims payment protection that doesn't exist.
-14. No marketplace route or feature exists.
+**Marketplace:** customer searches -> provider profile/service -> booking request -> provider prepares final terms -> `TERMS_SENT` with a linked transaction and hold -> customer accepts that transaction -> booking `CONFIRMED`.
 
-## 11. Open questions
+**Work:** accepted -> provider reports direct payment -> work started -> delivery -> client requests an allowed revision or approves -> provider completes -> eligible client review and optional provider response. Either participant may open a dispute in allowed accepted states; an administrator records the resolution.
 
-- **Assumption #1 (payment custody):** unresolved. Do not build toward it speculatively — see `docs/trustlink-psp-interview-script-v2.md` for the live validation process.
-- **Pilot geography:** one primary city, one optional comparison city (product itself remains national-ready regardless).
-- **Fee model for V0.1:** must work without custody (per-job provider fee, credits, or pilot subscription) — not yet implemented in this build.
+The provider records payment receipt; TrustLink does not collect money, verify transfers, enforce refunds, or guarantee an outcome. Conversations remain external. Participants must attach relevant evidence when it is needed for a delivery or dispute.
+
+## 5. Pages and data boundaries
+
+- Public routes include `/`, `/providers`, `/p/[username]`, and `/j/[publicId]`; public projections omit private contacts, exact addresses, capabilities, and evidence.
+- `/account/*` and `/dashboard/*` require server-validated accounts and resource authorization. `/admin/*` additionally requires administrator MFA.
+- The public agreement opens without login. Private client actions and files require the transaction's authorized participant session/capability.
+- Booking defaults are `Africa/Lagos`, 72-hour request expiry, a 24-hour final-terms hold, and provider capacity one. Availability describes eligibility, not a promise of immediate service.
+- Authentication-interruption booking drafts contain only the allowed structured choices and broad area; never the free-text request or exact address. Exact customer location is private and available to authorized participants only after confirmation.
+- Every transaction captures source channel and `FIRST`, `PROMPTED`, or `UNPROMPTED` use at creation. Important transitions append immutable events; UI state never authorizes a transition.
+
+## 6. Payment discipline
+
+`RECORDED` / `PAYMENT_RECORDED` is the only active payment mode/state. User-facing **Payment reported** means a provider declaration, not independently verified receipt. Future capability interfaces do not enable protected funds or payment authorization. There are no TrustLink-held balances. Payment-provider integration requires a separate product, legal, and technical decision; see `docs/trustlink-psp-interview-script-v2.md`.
+
+## 7. Release acceptance and phase order
+
+Phase numbers in older implementation reports describe historical work. The current release plan is:
+
+0. Freeze/reconcile scope and produce a clean, reproducible, locally checked release candidate.
+1. Prove the hosted system in dedicated staging over HTTPS, including negative access checks, Auth/MFA, Storage, concurrency, email, scheduled work, and recovery.
+2. Close remaining privacy, safety, legal, and operational gaps.
+3. Run a controlled marketplace pilot and measure real journeys.
+4. Decide the commercial and transaction model.
+5. Expand career/opportunity features only with verified content and explicit scope.
+
+Phase 0 requires a committed candidate, a dependency lockfile, a clean Git tree, and fresh generated-type/TypeScript, lint, unit/database, production-build, public-browser, and workflow-browser results against that source. `npm run release:check` records the commit, tree, input hashes, commands, and outcomes. See `docs/PHASE-0-RELEASE-CANDIDATE.md` for the requirement-by-requirement audit and reproduction steps.
+
+Passing Phase 0 permits Phase 1 work. It does not establish hosted readiness or permission to launch. Later-phase risks remain in the release record and hosted evidence matrix.
+
+## 8. Open questions beyond Phase 0
+
+- Dedicated staging HTTPS origin and the remaining hosted evidence.
+- Pilot cohort/geography, operator support commitments, legal approval, safety/retention operations, and independent accessibility testing.
+- Sustainable pricing after the free initial pilot, and any future payment integration.
+- Whether deferred chat, saved drafts, mutual ratings, or career experiments earn further investment from pilot evidence.
