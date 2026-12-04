@@ -23,6 +23,7 @@ export interface OperationalEvent {
     | "privacy.deletion.request"
     | "privacy.deletion.review"
     | "privacy.deletion.execute"
+    | "provider.catalog.load"
     | "request.error";
   outcome: OperationalOutcome;
   operation?: string;
@@ -31,6 +32,8 @@ export interface OperationalEvent {
   status?: number;
   retryAfterSeconds?: number;
   digest?: string;
+  databaseCode?: string;
+  failureKind?: "credentials" | "permission" | "schema" | "network" | "upstream";
 }
 
 function safeLabel(value: string | undefined, maximum: number) {
@@ -54,6 +57,8 @@ export function operationalEventPayload(event: OperationalEvent, occurredAt = ne
     ...(Number.isInteger(event.status) ? { status: event.status } : {}),
     ...(Number.isInteger(event.retryAfterSeconds) ? { retryAfterSeconds: event.retryAfterSeconds } : {}),
     ...(safeLabel(event.digest, 128) ? { digest: safeLabel(event.digest, 128) } : {}),
+    ...(/^(?:[0-9A-Z]{5}|PGRST[0-9]{3})$/.test(event.databaseCode ?? "") ? { databaseCode: event.databaseCode } : {}),
+    ...(["credentials", "permission", "schema", "network", "upstream"].includes(event.failureKind ?? "") ? { failureKind: event.failureKind } : {}),
   };
 }
 

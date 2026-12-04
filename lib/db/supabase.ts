@@ -11,7 +11,10 @@ type PublicJobRecordRow = Database["public"]["Views"]["public_job_records"]["Row
 type PublicTransactionEventRow = Database["public"]["Views"]["public_transaction_events"]["Row"];
 let client: SupabaseClient<Database> | undefined;
 export function getSupabaseClient() {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL, key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  // Server requests use runtime configuration, including after a Render env update.
+  // Direct NEXT_PUBLIC_ accesses can otherwise be frozen into the build by Next.
+  const env = process.env;
+  const url = env.NEXT_PUBLIC_SUPABASE_URL?.trim(), key = env.SUPABASE_SERVICE_ROLE_KEY?.trim();
   if (!url || !key) throw new Error("Supabase server configuration is missing.");
   return client ??= createClient<Database>(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
 }

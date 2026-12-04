@@ -14,6 +14,7 @@ import type {
   ProviderSearchRepository,
 } from "../domain/provider-search";
 import type { ProviderMarketplaceCatalog } from "../domain/provider-marketplace";
+import { loadProviderSearchCatalog } from "./provider-search-catalog";
 
 const nullableString = z.string().nullable().optional().transform(value => value ?? undefined);
 const nullableNumber = z.number().nullable().optional().transform(value => value ?? undefined);
@@ -94,27 +95,5 @@ export function getProviderSearchRepository(): ProviderSearchRepository {
 
 export async function getProviderSearchCatalog(): Promise<ProviderMarketplaceCatalog> {
   if (resolveStorageMode(process.env) === "local") return localCatalog;
-  const client = getSupabaseClient();
-  const [categories, definitions, states, lgas] = await Promise.all([
-    client.from("service_categories").select("id,slug,name,description,sort_order").eq("active",true).order("sort_order"),
-    client.from("service_definitions").select("id,category_id,slug,name,description").eq("active",true).eq("moderation_status","APPROVED").order("name"),
-    client.from("nigeria_states").select("code,name,kind").eq("active",true).order("name"),
-    client.from("nigeria_lgas").select("code,state_code,name,kind").eq("active",true).order("name"),
-  ]);
-  const error = categories.error || definitions.error || states.error || lgas.error;
-  if (error) throw new DomainError("Search filters could not be loaded.");
-  return {
-    categories: (categories.data || []).map(category => ({
-      id: category.id, slug: category.slug, name: category.name, description: category.description || undefined,
-      definitions: (definitions.data || []).filter(definition => definition.category_id === category.id).map(definition => ({
-        id: definition.id, categoryId: definition.category_id, slug: definition.slug, name: definition.name, description: definition.description || undefined,
-      })),
-    })).filter(category => category.definitions.length > 0),
-    states: (states.data || []).map(state => ({
-      code: state.code, name: state.name, kind: state.kind === "FCT" ? "FCT" : "STATE",
-      lgas: (lgas.data || []).filter(lga => lga.state_code === state.code).map(lga => ({
-        code: lga.code, stateCode: lga.state_code, name: lga.name, kind: lga.kind === "AREA_COUNCIL" ? "AREA_COUNCIL" : "LGA",
-      })),
-    })),
-  };
+  return loadProviderSearchCatalog(getSupabaseClient());
 }

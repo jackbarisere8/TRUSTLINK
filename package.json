@@ -9,6 +9,7 @@
     "db:types": "node --import tsx scripts/generate-database-types.mts",
     "db:types:check": "node --import tsx scripts/generate-database-types.mts --check",
     "supabase:hosted:preflight": "node --env-file=.env.local --import tsx scripts/hosted-supabase-preflight.mts",
+    "supabase:catalog:check": "node --conditions=react-server --env-file-if-exists=.env.local --import tsx scripts/check-search-catalog.mts",
     "supabase:hosted:privacy-qa": "node --conditions=react-server --env-file=.env.local --import tsx scripts/hosted-privacy-qa.mts",
     "typecheck": "npm run db:types:check && tsc --noEmit",
     "test": "node --conditions=react-server --import tsx --test tests/*.test.ts",

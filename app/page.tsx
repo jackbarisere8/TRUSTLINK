@@ -9,6 +9,8 @@ import { RecordAccountability } from "@/components/home/record-accountability";
 import { ProviderCard } from "@/components/providers/provider-results";
 import { getProviderSearchCatalog, getProviderSearchRepository } from "@/lib/db/provider-search";
 import type { ProviderSearchFilters, ProviderSearchPage } from "@/lib/domain/provider-search";
+import { SearchCatalogUnavailableError } from "@/lib/db/provider-search-catalog";
+import type { ProviderMarketplaceCatalog } from "@/lib/domain/provider-marketplace";
 
 import { JsonLd } from "@/components/seo/json-ld";
 import { AntigravityCanvas } from "@/components/ui/antigravity-canvas";
@@ -39,7 +41,11 @@ const steps = [
 const defaultSearch:ProviderSearchFilters={remote:false,nearby:false,radiusKm:25,sort:"best",page:1,pageSize:3};
 
 async function discoveryData(){
-  const catalog=await getProviderSearchCatalog();
+  let catalog:ProviderMarketplaceCatalog;
+  try{catalog=await getProviderSearchCatalog();}catch(error){
+    if (!(error instanceof SearchCatalogUnavailableError)) throw error;
+    return {catalog:undefined,preview:undefined};
+  }
   let preview:ProviderSearchPage|undefined;
   try{preview=await getProviderSearchRepository().search(defaultSearch);}catch{preview=undefined;}
   return {catalog,preview};
@@ -101,15 +107,16 @@ export default async function Page() {
           </p>
 
           <form className="mt-8 rounded-2xl border border-surface-200/90 bg-white/90 p-4 shadow-card-md backdrop-blur-md transition-all hover:shadow-card-lg" action="/providers" method="get" aria-label="Find a provider">
-            <div className="grid gap-3 sm:grid-cols-[1.4fr_1fr_auto]">
+            <fieldset disabled={!catalog} className="grid min-w-0 gap-3 sm:grid-cols-[1.4fr_1fr_auto] disabled:opacity-60">
               <label><span className="field-label">Service</span><input className="field rounded-lg" name="q" type="search" maxLength={100} placeholder="Website developer, mechanic…"/></label>
-              <label><span className="field-label">Location</span><select className="field rounded-lg" name="state" defaultValue=""><option value="">Anywhere in Nigeria</option>{catalog.states.map(state=><option value={state.code} key={state.code}>{state.name}</option>)}</select></label>
+              <label><span className="field-label">Location</span><select className="field rounded-lg" name="state" defaultValue=""><option value="">Anywhere in Nigeria</option>{catalog?.states.map(state=><option value={state.code} key={state.code}>{state.name}</option>)}</select></label>
               <button className="mt-auto h-[46px] rounded-lg bg-navy-900 px-6 text-sm font-semibold text-white shadow-sm transition-all hover:bg-navy-800 hover:shadow-glow-teal active:scale-[0.98]" type="submit">Search</button>
-            </div>
+            </fieldset>
+            {!catalog && <p className="mt-3 text-sm leading-6 text-surface-700" role="status">Provider search is temporarily unavailable. <Link className="quiet-link font-semibold" href="/">Reload to try again</Link>, or explore the example agreement below.</p>}
           </form>
 
           <div className="mt-4 flex flex-wrap gap-2 text-xs">
-            {catalog.categories.slice(0, 5).map(category => (
+            {catalog?.categories.slice(0, 5).map(category => (
               <Link
                 key={category.slug}
                 className="inline-flex items-center rounded-full border border-surface-200/80 bg-white/80 px-3.5 py-1 font-medium text-surface-700 shadow-sm backdrop-blur-sm transition-all hover:border-teal-500 hover:bg-white hover:text-teal-700 hover:shadow-glow-teal"
@@ -139,7 +146,7 @@ export default async function Page() {
     </section>
     <section className="section border-b border-[#dbe2e3] bg-white" aria-labelledby="published-providers-heading"><div className="shell">
       <div className="flex flex-wrap items-end justify-between gap-5"><div><p className="eyebrow">Published provider services</p><h2 id="published-providers-heading" className="interface-heading mt-4 max-w-2xl text-[2.3rem] sm:text-[3rem]">Start with services that are actually available.</h2></div><Link className="quiet-link py-2 text-sm font-semibold" href="/providers">See all providers →</Link></div>
-      {preview?.items.length?<div className="mt-10 grid gap-5 lg:grid-cols-3">{preview.items.map(item=><ProviderCard result={item} key={item.serviceId}/>)}</div>:<div className="mt-10 rounded border border-surface-200 bg-surface-50 p-7"><p className="font-semibold text-navy-900">No published provider services are available yet.</p><p className="mt-2 text-sm leading-6 text-surface-600">Results appear only after a provider’s profile and service are active. TrustLink does not fill this space with demo listings.</p><Link className="quiet-link mt-4 inline-block text-sm font-semibold" href="/for-providers">Publish your provider services →</Link></div>}
+      {!preview ? <div className="mt-10 rounded border border-surface-200 bg-surface-50 p-7" role="status"><p className="font-semibold text-navy-900">Provider services are temporarily unavailable.</p><p className="mt-2 text-sm leading-6 text-surface-600">We couldn’t load the latest services. Please try again shortly.</p><Link className="quiet-link mt-4 inline-block text-sm font-semibold" href="/">Reload services →</Link></div> : preview.items.length?<div className="mt-10 grid gap-5 lg:grid-cols-3">{preview.items.map(item=><ProviderCard result={item} key={item.serviceId}/>)}</div>:<div className="mt-10 rounded border border-surface-200 bg-surface-50 p-7"><p className="font-semibold text-navy-900">No published provider services are available yet.</p><p className="mt-2 text-sm leading-6 text-surface-600">Results appear only after a provider’s profile and service are active. TrustLink does not fill this space with demo listings.</p><Link className="quiet-link mt-4 inline-block text-sm font-semibold" href="/for-providers">Publish your provider services →</Link></div>}
     </div></section>
     <section className="section border-b border-[#dbe2e3] bg-white"><div className="shell">
       <div className="grid gap-8 lg:grid-cols-[.7fr_1.3fr] lg:gap-16"><div><p className="eyebrow">Discovery to completion</p><h2 className="interface-heading mt-4 max-w-md text-[2.3rem] sm:text-[3rem]">The same terms stay in view from start to finish.</h2></div><p className="max-w-lg leading-7 text-surface-700 lg:pt-6">You can find a provider here or bring an existing client. Either way, the provider can write the agreement and share one link for acceptance, delivery and decisions.</p></div>
