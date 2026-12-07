@@ -6,8 +6,10 @@ One page. Full detail in `ARCHITECTURE.md`; rules of engagement in `AGENT.md`.
 
 **Stack:** Next.js + TypeScript (App Router) · Tailwind · PostgreSQL via Supabase · Supabase Auth · Supabase Storage · Vercel hosting. No NestJS, no microservices, no Redis, no native app — yet.
 
-**Must not build:**
-- Marketplace / search / discovery
+**Included in this pilot:** provider marketplace, search, public services, and customer bookings, all converging into the canonical transaction engine. Preserve these implemented flows; follow `PRD.md` for scope.
+
+**Outside this release:**
+- In-app chat, saved transaction drafts, published-term amendments, mutual ratings, and TrustLink billing
 - Wallet, escrow, TrustLink-held funds, any internal ledger implying custody
 - Real payment-provider integration (interface stub only)
 - `FUNDS_PROTECTED` or `PAYMENT_AUTHORIZED` as reachable states
