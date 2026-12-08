@@ -1,11 +1,12 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
 import { requireAccountUser } from "@/lib/auth";
+import { DomainError } from "@/lib/domain/errors";
 import { marketplaceDb } from "@/lib/db/marketplace";
 import { BookingService, type BookingEventType, type CustomerBookingDetail } from "@/lib/domain/bookings";
 import { dateLabel, money } from "@/lib/format";
 import { TRUST_DISCLOSURES } from "@/lib/trust/disclosures";
 import { CancelBookingForm } from "@/components/customer/cancel-booking-form";
+import AccountNotFound from "../../not-found";
 
 interface PageProps {
   params: Promise<{ id: string }>;
@@ -13,7 +14,10 @@ interface PageProps {
 
 export async function generateMetadata({ params }: PageProps) {
   const { id } = await params;
-  return { title: `Booking #${id.slice(0, 8)}` };
+  return {
+    title: `Booking #${id.slice(0, 8)}`,
+    robots: { index: false, follow: false },
+  };
 }
 
 const eventDisplayNames: Record<BookingEventType, string> = {
@@ -59,14 +63,17 @@ export default async function CustomerBookingDetailPage({ params }: PageProps) {
   const user = await requireAccountUser();
   const { id } = await params;
 
-  let detail: CustomerBookingDetail;
+  let detail: CustomerBookingDetail | null = null;
   try {
     const service = new BookingService(marketplaceDb);
-    // Strict ownership isolation gate: if booking does not belong to user.userId, returns notFound()
+    // The repository only returns records owned by this customer.
     detail = await service.getCustomerBooking(id, user.userId, { id: user.userId, type: "CUSTOMER" });
-  } catch {
-    notFound();
+  } catch (error) {
+    if (!(error instanceof DomainError) || error.message !== "Booking not found.") {
+      throw error;
+    }
   }
+  if (!detail) return <AccountNotFound />;
 
   const { booking } = detail;
   const isRequested = booking.status === "REQUESTED";

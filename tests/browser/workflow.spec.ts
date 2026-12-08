@@ -554,8 +554,18 @@ test("provider request inbox lists requests, allows decline with bounded reason,
   await checkWidths(customer);
 
   // Ownership Isolation Gate: provider or other user attempting to view customer booking gets 404
+  const hydrationWarnings: string[] = [];
+  provider.on("console", message => {
+    if (
+      (message.type() === "warning" || message.type() === "error") &&
+      /419|hydrat|did not match|server html|matching </i.test(message.text())
+    ) {
+      hydrationWarnings.push(message.text());
+    }
+  });
   await provider.goto(customerBookingUrl);
   await expect(provider.getByRole("heading",{name:"Page not found.",exact:true})).toBeVisible();
+  expect(hydrationWarnings).toEqual([]);
 
   // Customer places a third request to test cancellation
   await customer.goto("/p/discovery-studio");
