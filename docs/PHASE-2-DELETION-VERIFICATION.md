@@ -30,10 +30,10 @@ Final successful synthetic run: `f90f86f8-656f-4be7-885a-ab5e04f259f3`. Retained
 
 ## Verification boundary
 
-The hosted database/Auth deletion path is verified. The hosted preflight's only remaining failure is `Application URL is hosted HTTPS`: `.env.local` still points to localhost. A deployed staging URL and the browser journey through real login, TOTP/AAL2, administrator review, and deletion execution are required before claiming the entire hosted Phase 2 gate is complete. No URL was invented and no hosting configuration was replaced.
+The hosted database/Auth deletion path is verified. As of 8 December 2026, the hosted preflight passes 25/26 checks; the deployed HTTPS login, HSTS, database grants, deletion-RPC availability, and private Storage checks pass. The remaining failure is the deployed `/api/health` response (503, `database: DOWN`) even though the same health RPC succeeds directly with the configured server credential. The browser journey through real login, TOTP/AAL2, administrator review, and deletion execution is still required before claiming the entire hosted Phase 2 gate is complete.
 
 The final full source regression suite passed **161/161 tests**. Its database tests use `SET LOCAL ROLE service_role` through transaction commit, cover rollback after a late cleanup failure, and verify that later aggregate writes preserve redaction. Strict typecheck and generated database drift checks passed; ESLint passed with no errors or warnings. The production workflow build passed, followed by **8/8 workflow browser tests** covering the provider/client/admin lifecycle, secure sessions, onboarding, provider services/availability, discovery, anonymous booking recovery, booking conversion, and password recovery.
 
 The public browser suite passed **11/11 tests**, including all 14 public routes at multiple viewport widths, browser security headers, missing-record/error behavior, search recovery, mobile filters/navigation, authentication guards, interrupted account submissions, and desktop/mobile screenshot capture. Browser suites ran sequentially.
 
-Final hosted preflight: **19/20 checks passed**. The sole failure is the configured localhost application URL; all database, public-role denial, request-bound deletion availability, and Storage checks pass.
+Historical hosted preflight: **19/20 checks passed** on 3 December 2026; the sole failure then was the configured localhost application URL. The current preflight result is recorded in `docs/PHASE-1-HOSTED-SUPABASE-STAGING.md` and `docs/PHASE-22-HOSTED-SUPABASE.md`.

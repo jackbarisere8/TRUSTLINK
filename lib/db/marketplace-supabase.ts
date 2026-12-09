@@ -51,10 +51,13 @@ function commandResult(value: unknown): BookingCommandResult {
   return { booking: bookingFromDatabase(result.booking), replayed: result.replayed };
 }
 
-async function rpc<T>(name: string, input?: Record<string,unknown>): Promise<T> {
+type RpcOptions = { mapDomainErrors?: boolean };
+
+async function rpc<T>(name: string, input?: Record<string,unknown>, options?: RpcOptions): Promise<T> {
   const {data,error}=await getSupabaseClient().rpc(name as never, (input ?? {}) as never);
   if (error?.code === "40001") throw new ConflictError();
   if (error) {
+    if (options?.mapDomainErrors === false) throw new Error("Supabase operation failed.");
     const message=error.message || "";
     if (/cannot request your own/i.test(message)) throw new DomainError("You cannot request your own provider service.");
     if (/service is not bookable/i.test(message)) throw new DomainError("The selected provider service is not bookable.");
@@ -546,7 +549,10 @@ export class SupabaseMarketplaceRepository implements MarketplaceRepository {
   }
 
   async getSystemHealth(): Promise<SystemHealthStats> {
-    const raw = await rpc<Record<string, unknown>>("tl_get_system_health", {});
+    // Health is an operational boundary, not a booking command. Do not map an
+    // RPC failure through booking-domain messages or expose those messages from
+    // the public health endpoint.
+    const raw = await rpc<Record<string, unknown>>("tl_get_system_health", {}, { mapDomainErrors: false });
     const v = camel<SystemHealthStats>(raw);
     return {
       overallStatus: v.overallStatus,

@@ -2,6 +2,7 @@ import { readdir } from "node:fs/promises";
 import path from "node:path";
 import { createClient } from "@supabase/supabase-js";
 import { resolveSupabasePublishableKey } from "../lib/supabase-config";
+import { hostedHttpsOrigin, permissionDenied } from "./support/hosted-checks";
 
 type Check = { name: string; passed: boolean };
 
@@ -38,6 +39,7 @@ const expectedMigrations = [
   "20261116000001_privacy_requests.sql",
   "20261203000000_request_bound_privacy_deletion.sql",
   "20261203000001_deferred_participant_validation.sql",
+  "20261207000000_close_browser_rpc_grants.sql",
 ] as const;
 
 const expectedEvidenceMimeTypes = [
@@ -55,15 +57,7 @@ const configured = (name: string) => {
   record(`${name} is configured`, Boolean(value));
   return value;
 };
-const validHttpsUrl = (value: string | undefined) => {
-  if (!value) return false;
-  try {
-    const url = new URL(value);
-    return url.protocol === "https:" && !["localhost", "127.0.0.1", "::1"].includes(url.hostname);
-  } catch {
-    return false;
-  }
-};
+const validHttpsUrl = hostedHttpsOrigin;
 
 record("TRUSTLINK_STORAGE selects Supabase", process.env.TRUSTLINK_STORAGE === "supabase");
 const supabaseUrl = configured("NEXT_PUBLIC_SUPABASE_URL");
@@ -85,7 +79,7 @@ const migrationNames = (await readdir(migrationDirectory))
   .filter(name => name.endsWith(".sql"))
   .sort();
 record(
-  "Local migration sequence is the reviewed 32-file manifest",
+  "Local migration sequence is the reviewed 33-file manifest",
   JSON.stringify(migrationNames) === JSON.stringify(expectedMigrations),
 );
 
@@ -116,6 +110,8 @@ if (canCheckRemote) {
       evidenceBucket,
       publicDeletion,
       serverDeletion,
+      publicSystemHealth,
+      publicDeliveryObservability,
     ] = await Promise.all([
       publicClient.from("jobs").select("id").limit(1),
       publicClient.from("public_job_records").select("public_id").limit(1),
@@ -126,16 +122,20 @@ if (canCheckRemote) {
       serverClient.storage.getBucket("transaction-evidence"),
       publicClient.rpc("tl_execute_privacy_deletion_database", { p_request_id: "00000000-0000-0000-0000-000000000000" }),
       serverClient.rpc("tl_execute_privacy_deletion_database", { p_request_id: "00000000-0000-0000-0000-000000000000" }),
+      publicClient.rpc("tl_get_system_health"),
+      publicClient.rpc("tl_get_delivery_observability"),
     ]);
 
-    record("Public key cannot read application tables", Boolean(publicJobs.error));
-    record("Public key cannot read server-only views", Boolean(publicProjection.error));
-    record("Public key cannot execute private aggregate RPCs", Boolean(publicReadRpc.error));
+    record("Public key cannot read application tables (42501)", permissionDenied(publicJobs.error));
+    record("Public key cannot read server-only views (42501)", permissionDenied(publicProjection.error));
+    record("Public key cannot execute private aggregate RPCs (42501)", permissionDenied(publicReadRpc.error));
     record("Server key can read application tables", !serverJobs.error);
     record("Server key can read server-only views", !serverProjection.error);
     record("Server key can execute the private aggregate reader", !serverReadRpc.error);
-    record("Public key cannot execute account deletion", publicDeletion.error?.code === "42501");
+    record("Public key cannot execute account deletion (42501)", permissionDenied(publicDeletion.error));
     record("Request-bound deletion migration is active", serverDeletion.error?.message.includes("privacy_request_not_processing") === true);
+    record("Public key cannot execute operations RPCs (42501)", permissionDenied(publicSystemHealth.error));
+    record("Public key cannot read delivery observability (42501)", permissionDenied(publicDeliveryObservability.error));
     record("Private transaction-evidence bucket exists", !evidenceBucket.error && evidenceBucket.data?.public === false);
     record(
       "Evidence bucket enforces the 10 MiB limit",
@@ -150,6 +150,21 @@ if (canCheckRemote) {
   }
 } else {
   record("Hosted Supabase read-only checks can run", false);
+}
+
+if (validHttpsUrl(appUrl)) {
+  try {
+    const [login, health, cron] = await Promise.all([
+      fetch(new URL("/login", appUrl), { redirect: "manual", signal: AbortSignal.timeout(60_000) }),
+      fetch(new URL("/api/health", appUrl), { redirect: "manual", signal: AbortSignal.timeout(60_000) }),
+      fetch(new URL("/api/operations/cron", appUrl), { redirect: "manual", signal: AbortSignal.timeout(60_000) }),
+    ]);
+    record("Staging login is reachable over HTTPS", login.status === 200);
+    record("Staging health endpoint responds successfully", health.status === 200);
+    record("Staging sends HSTS", Boolean(login.headers.get("strict-transport-security")));
+    record("Operations route denies a missing bearer credential", cron.status === 401);
+    await Promise.all([login.body?.cancel(), health.body?.cancel(), cron.body?.cancel()]);
+  } catch { record("Staging HTTPS endpoints are reachable", false); }
 }
 
 for (const check of checks) console.log(`${check.passed ? "PASS" : "FAIL"}: ${check.name}`);

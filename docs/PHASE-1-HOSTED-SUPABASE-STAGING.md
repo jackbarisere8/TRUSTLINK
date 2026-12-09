@@ -1,26 +1,27 @@
 # Phase 1: hosted Supabase staging activation
 
-Status: **BLOCKED - hosted behavioral verification has not started**
-Checked: December 2, 2026 (Africa/Lagos)
+Status: **BLOCKED - hosted behavioral verification is incomplete**
+Checked: December 9, 2026 (Africa/Lagos)
 
 ## Latest verified state
 
-- The local Supabase CLI is linked to project `trustlink-staging`. Supabase reports its environment as `production`; the project must be confirmed as an isolated staging target before any hosted write or synthetic-user test.
+- The owner explicitly confirmed on December 9 that `trustlink-staging` (`bwcdhysjpiulrrgdnacc`) is isolated synthetic staging with no real customer data or production dependency, and authorized hosted QA despite Supabase's `production` label.
 - `npx supabase db push --dry-run --remote` completed read-only and reported no pending migrations, seeds, or role changes.
-- `npx supabase migration list --linked` reported all 30 local migration version IDs present remotely. The CLI marked `--linked` deprecated; use `--remote` for future checks.
-- Migration history confirms version IDs only. The working tree changes `20260917000000_v0_core.sql`, an already-versioned migration, so the history output does not establish that the remote schema reflects its current file contents. Review the change and use a forward migration if a schema correction is needed; do not edit or reapply an already-applied migration as a substitute.
+- `npx supabase migration list --remote` reported all 33 local migration version IDs present remotely. The CLI marked `--linked` deprecated; use `--remote` for future checks.
+- Migration history confirms version IDs only. No base migration is modified in this continuation; future schema repairs must use forward migrations rather than rewrite applied history.
 - `.env.local` is ignored by Git. `TRUSTLINK_STORAGE`, the hosted Supabase URL, the server-only key, and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` are configured there. App configuration and preflight now prefer that variable and still accept the legacy `NEXT_PUBLIC_SUPABASE_ANON_KEY` alias. `RESEND_API_KEY`, `TRUSTLINK_EMAIL_FROM`, and `CRON_SECRET` remain missing for the later email and scheduled-worker checks.
-- The hosted preflight passes 17 of 18 checks. Its nine remote read-only checks pass: the public key is denied direct table/view/RPC access, the server key can access the expected tables/views/RPC, and the evidence bucket is private with the expected size and MIME limits. The only failed check is that `NEXT_PUBLIC_APP_URL` is localhost HTTP rather than the staging HTTPS origin.
-- `npm run db:types:check`, `npm run typecheck`, `npm run lint`, `npm test` (149 tests), and `npm run build` pass after the key-name compatibility change.
+- The hosted preflight passes 25 of 26 checks. Its remote read-only checks pass: the public key is denied direct table/view/RPC access, the server key can access the expected tables/views/RPC, the request-bound deletion check is active, and the evidence bucket is private with the expected size and MIME limits. The deployed login, HSTS, and missing-cron-secret checks pass. The only failed check is the deployed `/api/health` endpoint, which returns 503 with `database: DOWN`; the same health RPC succeeds directly with the configured server credential.
+- The real hosted run `4253e040-4fbb-40d1-bc16-c3dea9e53536` passed 7/16 checks, including rejected credentials, refresh rotation/logout revocation, authenticated-role denials, shared rate-limit concurrency, and all synthetic account cleanup. Deployed browser login/MFA failed with rate-limit messages; public transaction pages returned server errors. Storage and capability journeys therefore remain unverified. The initial rollback assertion also needed correction; use the subsequent focused run for that evidence.
+- Report: `artifacts/phase-1-hosted/4253e040-4fbb-40d1-bc16-c3dea9e53536/report.json`. Synthetic provider/outsider accounts were deleted through the privacy workflow; the synthetic reviewer was suspended and stripped of administrator access. Synthetic immutable records remain pseudonymized.
+- Corrected focused concurrency/rollback run `6496fcfd-11b4-492c-a1e9-c5a8f5d924a5` passed 4/4 checks, including cleanup. Simultaneous distinct acceptance/payment commands produced one commit each, and a forged completion event rolled back the attempted transition. Evidence: `artifacts/phase-1-hosted/6496fcfd-11b4-492c-a1e9-c5a8f5d924a5/report.json`.
+- The configured server credential returns `HEALTHY` directly from `tl_get_system_health`; the deployed endpoint returns 503 and a booking-access error. Local health handling now returns a generic uncached error, with regression coverage. Render environment and deployed source must be inspected and corrected; a source patch alone does not prove this hosted failure fixed.
 
-No migration was applied during this continuation. The preflight only checked database grants and bucket metadata; hosted Auth, MFA, participant isolation, privacy workflow, rollback, concurrency, email, and scheduled-worker behavior remain untested.
+No migration or deployment was performed during this continuation. Hosted synthetic writes were authorized and executed. Render is not connected, no Render API credential is configured, and computer access is unavailable; the owner is connecting Render. Email/scheduler configuration and recovery evidence are still missing. Local candidate verification is recorded separately by `npm run release:check`.
 
 ## Remaining gates
 
-1. Confirm that `trustlink-staging` is the dedicated, isolated staging project and contains no real customer data, despite Supabase's `production` environment label. Do not use it for hosted test writes until confirmed.
-2. Provide the deployed staging application's HTTPS origin and set `NEXT_PUBLIC_APP_URL` to it. The project's publishable key is already configured locally; keep all keys and passwords out of chat and documentation.
-3. Review the modified base migration against the remote schema. If the SQL change is required and the migration is already applied, make a reviewed forward migration rather than changing migration history.
-4. With the staging HTTPS origin configured, rerun `npm run supabase:hosted:preflight`. Then complete the Auth, MFA, participant authorization, storage lifecycle, privacy, rollback, and concurrency evidence matrix in `docs/PHASE-22-HOSTED-SUPABASE.md` using synthetic staging accounts and records.
-5. Configure Resend and `CRON_SECRET` before verifying delivery and scheduled-worker behavior. Confirm the hosting plan supports the configured ten-minute cron schedule.
+1. Connect Render, inspect deployment provenance and server configuration against the confirmed staging project, and deploy the verified candidate. Never copy key values into reports or chat.
+2. Rerun `npm run supabase:hosted:preflight` and the full hosted QA after health and public reads recover. Complete Auth/MFA, participant authorization, capability, Storage and browser privacy evidence.
+3. Configure Resend/sender ownership and `CRON_SECRET`, then verify actual delivery and scheduled execution, hosting plan support, backup restoration and migration recovery.
 
 Do not mark Phase 1 complete until the target is confirmed as staging and the required hosted evidence passes, including negative-access checks.

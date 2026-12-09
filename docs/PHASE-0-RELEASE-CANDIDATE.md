@@ -25,7 +25,7 @@ This gate establishes a **local release candidate**, not a deployed service. The
 | Decide draft editing | The form and preview support editing before publication; creation immediately persists `SENT`; no saved `DRAFT` editor exists. | Pre-publication editing is included; persistence, autosave, amendments, and a separate draft workflow are deferred. Existing unaccepted records can be cancelled/replaced; accepted terms remain immutable. |
 | Decide provider reviews / mutual ratings | The canonical policy permits `REVIEW` only for the client after `COMPLETED`; providers may respond. | Client ratings plus provider replies are the pilot model. Provider-to-client ratings and mutual ratings are explicitly deferred. No new rating system is added. |
 | Decide initial pilot pricing | No TrustLink billing, commission, or subscription flow exists. | Initial pilot is free to use; provider service fees still apply directly between participants. PRD and public terms agree. Later pricing is a Phase 4 decision. |
-| Clean, reproducible source with fresh exact-source checks | Older evidence reports 149 or 161 tests; the incoming source has 163. The existing workflow runner rebuilds with fixture public variables. | Node version recorded in `.nvmrc`, committed lockfile, installed dependency verification, and a clean-commit-only release command with logs, Node/npm versions, lockfile SHA-256, all 32 migration SHA-256 values, commit/tree, durations, exit codes, and a final source-stability check. |
+| Clean, reproducible source with fresh exact-source checks | Older evidence reports 149 or 161 tests; the incoming source has 163. The existing workflow runner rebuilds with fixture public variables. | Node version recorded in `.nvmrc`, committed lockfile, installed dependency verification, and a clean-commit-only release command with logs, Node/npm versions, lockfile SHA-256, all 33 migration SHA-256 values, commit/tree, durations, exit codes, and a final source-stability check. |
 
 ## Source review and limits
 
@@ -36,14 +36,16 @@ Relevant source evidence:
 - `components/jobs/create-job-form.tsx`, `lib/domain/jobs/index.ts`, `lib/domain/transactions/index.ts`, and `lib/domain/transactions/policy.ts`: edit/preview/confirmation, immediate `SENT` creation, immutable terms, authorized lifecycle, and client-only review eligibility.
 - `lib/domain/reviews/index.ts`, marketplace repositories, and review tests: client feedback and provider response, not mutual ratings.
 - `app/actions/jobs.ts`, account/provider booking actions, `lib/auth/`, and `lib/db/`: server identity/resource checks, shared transaction engine, public/private projections, local and Supabase adapters.
-- `supabase/migrations/` and `scripts/generate-database-types.mts`: 32 ordered migrations, including the two December 3 forward privacy/participant-validation migrations. The generated contract is checked against cumulative SQL by the release gate.
+- `supabase/migrations/` and `scripts/generate-database-types.mts`: 33 ordered migrations, including the two December 3 forward privacy/participant-validation migrations and the December 7 browser-RPC grant fence. The generated contract is checked against cumulative SQL by the release gate.
 - `tests/browser/public.spec.ts`, `tests/browser/workflow.spec.ts`, and domain/database tests: public responsive behavior, direct and marketplace journeys, lifecycle, capabilities, reviews, negative access, concurrency, rollback, and privacy invariants within their local fixture coverage.
 
 Local migration/type tests use PGlite, and workflow browser tests use a test-only loopback Supabase HTTP fixture. These cannot prove hosted Auth delivery/session behavior, real PostgREST/RLS/Storage enforcement, deployed HTTPS/MFA, production concurrency, email, scheduling, or recovery. Passing tests do not constitute a complete security, legal, accessibility, or work-quality review.
 
-The December 3 [deletion verification record](./PHASE-2-DELETION-VERIFICATION.md) documents limited hosted database/Auth evidence and 32 remote migration versions. That historical evidence is preserved, not rerun here. Already-applied migration contents must be reconciled in Phase 1; matching migration version IDs alone do not prove matching SQL. No migration history is rewritten in Phase 0.
+The December 3 [deletion verification record](./PHASE-2-DELETION-VERIFICATION.md) documents limited hosted database/Auth evidence. Its migration count is historical; the linked project now reports all 33 local migration versions. Matching migration version IDs alone do not prove matching SQL. No migration history is rewritten in Phase 0.
 
 ## Reproduction and evidence
+
+December 9 continuation: the owner requested completion of the pending fixes and local commit, and separately confirmed synthetic hosted QA. The candidate now includes the reviewed forward RPC grant fence, strict permission-denial checks, hosted QA tooling, and uncached generic health failures with regression coverage. The prior machine-local `.codex/phase0-verify-*` checkout is retained and ignored, so it cannot be mistaken for untracked candidate source. This candidate needs its own clean-commit release report under the gate above. Hosted failures remain independent of local Phase 0 certification; see the current Phase 1 report.
 
 Use Node **24.16.0** (`.nvmrc`) and npm **11.13.0**, and an installed Microsoft Edge browser (the existing Playwright configurations use `channel: "msedge"`). A new checkout installs dependencies from the committed lockfile:
 

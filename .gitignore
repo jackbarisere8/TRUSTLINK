@@ -33,6 +33,7 @@ data/trustlink-local-v3.json*
 *.zip
 /data/trustlink-dev.json
 /.local-quarantine/
+/.codex/phase0-verify-*/
 
 # Only the blank configuration template belongs in a source handoff.
 .env.*

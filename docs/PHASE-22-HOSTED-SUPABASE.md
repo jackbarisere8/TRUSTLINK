@@ -1,12 +1,14 @@
 # Phase 22: hosted Supabase activation
 
-**Current update — 3 December 2026:** the linked `trustlink-staging` project now has 32 migrations. Two forward migrations fix request-bound deletion and deferred participant validation. Real hosted PostgREST/Auth deletion QA passes; see [Phase 2 deletion verification](PHASE-2-DELETION-VERIFICATION.md). Read-only preflight passes all database, role-denial, and Storage checks; the HTTPS app-origin check still fails because the configured app URL is localhost. The older entries below are historical and do not describe the current credentials or deletion verification state. A deployed HTTPS browser/MFA journey remains unverified.
+**Current continuation - 9 December 2026:** the owner confirmed the linked project is isolated synthetic staging and authorized hosted QA. The migration dry run reports no pending changes. Preflight remains 25/26: direct database health is healthy, but the deployed health route returns 503. Real hosted QA passed 7/16 checks; deployed login/public-record failures block the browser journeys, while Auth refresh/logout, database-role denials, shared rate limits and synthetic cleanup passed. The corrected focused concurrency/rollback rerun passed 4/4 checks. Render connection, deployment correction, email/scheduler configuration and recovery evidence remain outstanding. See [the current Phase 1 record](PHASE-1-HOSTED-SUPABASE-STAGING.md). Historical no-write/no-configuration statements below describe their dated runs only.
+
+**Current update — 8 December 2026:** the linked `trustlink-staging` project reports all 33 local migrations, including the forward RPC-grant fence. Real hosted PostgREST/Auth deletion QA passes; see [Phase 2 deletion verification](PHASE-2-DELETION-VERIFICATION.md). The credential-safe preflight passes 25/26 checks: Supabase configuration, migration manifest, browser-role denials, server-role reads, deletion-RPC availability, private Storage settings, HTTPS login, HSTS, and cron authentication all pass. The deployed `/api/health` route currently returns 503 with `database: DOWN`, while the same `tl_get_system_health` RPC succeeds directly with the configured server credential; this requires deployment-side investigation and redeployment before the health check can pass. A deployed HTTPS browser/MFA journey and the remaining hosted evidence matrix remain unverified. The older entries below are historical and do not describe the current credential or deletion-verification state.
 
 Requested on September 27, 2026. **Hosted activation is pending and Phase 22 is not complete.** The workspace currently has no configured Supabase URL, publishable key or server secret, no Supabase CLI, and no `supabase/config.toml`. No remote project was created, linked, migrated, seeded or tested.
 
 Continued October 9, 2026: updated the read-only preflight and this runbook from the stale seventeen-migration manifest to the then-current twenty-two-migration manifest in `docs/supabase-setup.md` and `scripts/generate-database-types.mts`.
 
-Continued November 16, 2026: aligned the manifest, preflight, and evidence matrix with the current **thirty-migration** sequence, TOTP/AAL2 administrator access, shared rate limits, privacy request workflow, and Resend-backed operations worker. No hosted project was configured or changed; all hosted evidence rows below remain pending.
+Continued November 16, 2026: aligned the manifest, preflight, and evidence matrix with the then-current **thirty-migration** sequence, TOTP/AAL2 administrator access, shared rate limits, privacy request workflow, and Resend-backed operations worker. No hosted project was configured or changed; all hosted evidence rows below remain pending.
 
 Continued December 2, 2026: Phase 1 prerequisites were rechecked after the user requested continuation. `.env.local` still selects local storage; the Supabase URL, publishable key, and server secret are absent. `NEXT_PUBLIC_APP_URL` is configured for local use, while `CRON_SECRET`, `RESEND_API_KEY`, and `TRUSTLINK_EMAIL_FROM` are absent. The file is ignored by Git. The Supabase CLI and `supabase/config.toml` are also absent. The last read-only preflight passed only the local migration-manifest and app-URL-presence checks (2/10); it could not run hosted endpoint checks. No project was provisioned or linked, no migration was applied remotely, and no Auth, Storage, deployment, or hosted workflow was changed. Phase 1 remains stopped at the required founder-supplied staging project and credentials gate.
 
@@ -24,7 +26,7 @@ This phase can become active only after the founder creates a separate staging p
 
 ## Repository readiness
 
-The repository contains thirty ordered migrations and a credential-safe, read-only hosted preflight:
+The repository contains thirty-three ordered migrations and a credential-safe, read-only hosted preflight:
 
 ```powershell
 npm run supabase:hosted:preflight
@@ -33,7 +35,7 @@ npm run supabase:hosted:preflight
 The script loads `.env.local` through Node's environment-file support. It prints only named pass/fail results. It never prints credential values and performs no remote writes. Once configured, it verifies:
 
 - the hosted HTTPS application and Supabase configuration;
-- the exact reviewed thirty-migration local manifest;
+- the exact reviewed thirty-three-migration local manifest;
 - denial of direct application-table, service-view and private-RPC access with the public key;
 - successful table, service-view and private-reader access with the server key;
 - a private `transaction-evidence` bucket with its 10 MiB limit and reviewed MIME allowlist.
@@ -46,7 +48,7 @@ For a new project, put Supabase's current **publishable key** in `NEXT_PUBLIC_SU
 2. Install the official Supabase CLI, then run `supabase init`, `supabase login`, and `supabase link --project-ref <staging-project-ref>`. The project reference is non-secret; the CLI access token and database password are secrets. Follow <https://supabase.com/docs/guides/local-development/cli-workflows>.
 3. Configure `.env.local` and the staging host with `TRUSTLINK_STORAGE=supabase`, the project URL, publishable key, secret key and the staging HTTPS `NEXT_PUBLIC_APP_URL`. Add `RESEND_API_KEY`, `TRUSTLINK_EMAIL_FROM`, and a long random `CRON_SECRET` when staging email delivery and the scheduled worker are in scope. Confirm `.env.local` remains ignored by Git.
 4. In Supabase Auth, enable email confirmation, set the Site URL to the staging HTTPS origin, allow only required redirect origins, and set the confirmation link to `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email`. See <https://supabase.com/docs/guides/auth/auth-email-templates> and <https://supabase.com/docs/guides/auth/redirect-urls>. Keep TOTP enabled and confirm that an administrator without a verified factor or an AAL2 session is redirected to `/mfa` rather than reaching `/admin`.
-5. Preview the database change with `supabase db push --dry-run`. It must show only the thirty reviewed migrations in `docs/supabase-setup.md`. Resolve historical-data preflight failures from backed-up source data; do not weaken a migration.
+5. Preview the database change with `supabase db push --dry-run`. It must show only the thirty-three reviewed migrations in `docs/supabase-setup.md`. Resolve historical-data preflight failures from backed-up source data; do not weaken a migration.
 6. Apply with `supabase db push`, then run `supabase migration list`. Never use `supabase db reset --linked` against a project containing data.
 7. Run `npm run db:types`, `npm run db:types:check`, and `npm run supabase:hosted:preflight`. Review and commit any legitimate generated-type change before application deployment.
 8. Create controlled staging users through the real signup and email-confirmation flow. Use obviously synthetic names and transactions. Assign an administrator only through trusted Auth `app_metadata` tooling.
@@ -58,7 +60,7 @@ The migrations create the private bucket and restrictive Storage policy. A priva
 
 | Area | Required staging proof | Status |
 |---|---|---|
-| Project and migrations | Dry run reviewed; all thirty migrations applied and listed | Pending |
+| Project and migrations | Dry run reviewed; all thirty-three migrations applied and listed | Pending |
 | Generated contract | Database types regenerated; drift check passes | Pending |
 | Auth | Signup, confirmation, rejected credentials, login, refresh/rotation and logout work over HTTPS | Pending |
 | Administrator MFA | Admin without a verified TOTP factor is redirected to `/mfa`; AAL2 is required before `/admin` renders; enrollment and verification work over HTTPS | Pending |

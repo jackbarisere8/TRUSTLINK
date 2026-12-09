@@ -16,17 +16,17 @@ export async function GET() {
         operations: health.operations,
         timestamp: health.timestamp,
       },
-      { status: httpStatus }
+      { status: httpStatus, headers: { "Cache-Control": "no-store" } }
     );
-  } catch (error) {
+  } catch {
     return NextResponse.json(
       {
         status: "DEGRADED",
         database: "DOWN",
-        error: error instanceof Error ? error.message : "Health check failed",
+        error: "Health check failed.",
         timestamp: new Date().toISOString(),
       },
-      { status: 503 }
+      { status: 503, headers: { "Cache-Control": "no-store" } }
     );
   }
 }
