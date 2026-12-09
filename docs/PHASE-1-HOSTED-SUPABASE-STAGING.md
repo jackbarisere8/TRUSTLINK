@@ -32,7 +32,7 @@ The saved backend run `0ed49604-fdbb-47ad-b5db-d1b8d27e3f09` passed all nine che
 
 Fresh read-only checks on December 9 successfully loaded six service categories and all 37 State/FCT entries. `tl_search_marketplace_services` returned a valid empty result (zero published services), and `tl_get_system_health` returned HTTP 200 directly from the configured Supabase project. Requests to the Render health and provider routes timed out from the verification environment, including a retry with network permission. The latest hosted preflight passed 22/23 checks; its failure is staging HTTPS reachability. This does not establish the cause of the screenshot's deployed error.
 
-The candidate validates the server URL and rejects a public key used as the elevated server key, refreshes the cached client if runtime URL/key configuration changes, records credential-safe RPC status/code diagnostics, and includes the hosting commit in uncached health responses. No hosted schema or Render setting was changed.
+The candidate validates the server URL and rejects a public key used as the elevated server key, refreshes the cached client if runtime URL/key configuration changes, records credential-safe RPC status/code diagnostics, and includes the hosting commit in uncached health responses. Node test concurrency is capped at two after the uncapped database suite exhausted host memory. No hosted schema or Render setting was changed.
 
 Render redeployment settings:
 

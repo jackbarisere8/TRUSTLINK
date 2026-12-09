@@ -16,7 +16,7 @@
     "supabase:hosted:staging-qa": "node --conditions=react-server --env-file=.env.local --import tsx scripts/hosted-staging-qa.mts",
     "supabase:hosted:backend-qa": "node --conditions=react-server --env-file=.env.local --import tsx scripts/hosted-backend-qa.mts",
     "typecheck": "npm run db:types:check && tsc --noEmit",
-    "test": "node --conditions=react-server --import tsx --test tests/*.test.ts",
+    "test": "node --conditions=react-server --import tsx --test --test-concurrency=2 tests/*.test.ts",
     "test:browser": "playwright test",
     "test:workflow": "node --import tsx scripts/run-workflow-tests.mts"
   },
