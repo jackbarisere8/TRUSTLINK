@@ -135,6 +135,7 @@ test("interrupted account submissions show an error and can be retried", async (
 });
 
 test("capture desktop and mobile product surfaces", async ({ page }) => {
+  test.setTimeout(300000);
   for (const [name,route] of [["home","/"],["providers","/providers"],["record-preview","/#preview"],["profile","/p/amaka"],["how-it-works","/how-it-works"],["for-providers","/for-providers"],["for-businesses","/for-businesses"],["explore","/explore"],["login","/login"],["signup","/signup"]]) {
     for (const width of [390,1440]) {
       await page.setViewportSize({ width, height: 1000 });
