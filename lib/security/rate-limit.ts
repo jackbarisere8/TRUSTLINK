@@ -2,6 +2,7 @@ import "server-only";
 
 import { createHash } from "node:crypto";
 import { getSupabaseClient } from "@/lib/db/supabase";
+import { recordDatabaseFailure } from "@/lib/db/diagnostics";
 
 export interface RateLimitPolicy {
   limit: number;
@@ -110,13 +111,14 @@ class SupabaseRateLimiter {
     }
 
     try {
-      const { data, error } = await getSupabaseClient().rpc("tl_consume_rate_limit", {
+      const { data, error, status } = await getSupabaseClient().rpc("tl_consume_rate_limit", {
         p_key: bucketKey(scope, identifier),
         p_limit: policy.limit,
         p_window_ms: Math.ceil(policy.windowMs),
       });
       const decision = parseSharedDecision(data, policy);
       if (error || !decision) {
+        recordDatabaseFailure("tl_consume_rate_limit", status, error?.code);
         return {
           allowed: false,
           limit: policy.limit,

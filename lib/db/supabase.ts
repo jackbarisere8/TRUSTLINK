@@ -5,18 +5,25 @@ import { jobStatuses, type ApplicationProfileRecord, type DisputeRecord, type Jo
 import type { Database, Json } from "./database.generated";
 import { ConflictError } from "../domain/errors";
 import { isPublicTrustEventType, type PublicTrustEventType } from "../trust-events";
+import { resolveSupabaseServerConfiguration } from "./config";
 
 type PublicTable = keyof Database["public"]["Tables"];
 type PublicJobRecordRow = Database["public"]["Views"]["public_job_records"]["Row"];
 type PublicTransactionEventRow = Database["public"]["Views"]["public_transaction_events"]["Row"];
 let client: SupabaseClient<Database> | undefined;
+let clientConfiguration: { url: string; key: string } | undefined;
 export function getSupabaseClient() {
   // Server requests use runtime configuration, including after a Render env update.
   // Direct NEXT_PUBLIC_ accesses can otherwise be frozen into the build by Next.
   const env = process.env;
-  const url = env.NEXT_PUBLIC_SUPABASE_URL?.trim(), key = env.SUPABASE_SERVICE_ROLE_KEY?.trim();
-  if (!url || !key) throw new Error("Supabase server configuration is missing.");
-  return client ??= createClient<Database>(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
+  const configuration = resolveSupabaseServerConfiguration(env);
+  if (!client || clientConfiguration?.url !== configuration.url || clientConfiguration.key !== configuration.key) {
+    client = createClient<Database>(configuration.url, configuration.key, {
+      auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+    });
+    clientConfiguration = configuration;
+  }
+  return client;
 }
 function camel<T>(value: unknown): T {
   if (Array.isArray(value)) return value.map(v => camel(v)) as T;

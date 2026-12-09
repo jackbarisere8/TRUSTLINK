@@ -24,6 +24,7 @@ export interface OperationalEvent {
     | "privacy.deletion.review"
     | "privacy.deletion.execute"
     | "provider.catalog.load"
+    | "database.rpc"
     | "request.error";
   outcome: OperationalOutcome;
   operation?: string;

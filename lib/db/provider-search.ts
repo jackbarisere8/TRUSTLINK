@@ -15,6 +15,7 @@ import type {
 } from "../domain/provider-search";
 import type { ProviderMarketplaceCatalog } from "../domain/provider-marketplace";
 import { loadProviderSearchCatalog } from "./provider-search-catalog";
+import { recordDatabaseFailure } from "./diagnostics";
 
 const nullableString = z.string().nullable().optional().transform(value => value ?? undefined);
 const nullableNumber = z.number().nullable().optional().transform(value => value ?? undefined);
@@ -59,8 +60,11 @@ class SupabaseProviderSearchRepository implements ProviderSearchRepository {
       remote: filters.remote, date: filters.date, sort: filters.sort, page: filters.page, pageSize: filters.pageSize,
       ...(nearby ? { latitude: nearby.latitude, longitude: nearby.longitude, radiusKm: nearby.radiusKm } : {}),
     };
-    const { data, error } = await getSupabaseClient().rpc("tl_search_marketplace_services", { p_input: input as Json });
-    if (error) throw new DomainError("Provider search is temporarily unavailable.");
+    const { data, error, status } = await getSupabaseClient().rpc("tl_search_marketplace_services", { p_input: input as Json });
+    if (error) {
+      recordDatabaseFailure("tl_search_marketplace_services", status, error.code);
+      throw new DomainError("Provider search is temporarily unavailable.");
+    }
     const parsed = pageSchema.safeParse(data);
     if (!parsed.success) throw new DomainError("Provider search returned an invalid response.");
     return parsed.data;

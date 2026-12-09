@@ -25,3 +25,23 @@ No migration or deployment was performed during this continuation. Hosted synthe
 3. Configure Resend/sender ownership and `CRON_SECRET`, then verify actual delivery and scheduled execution, hosting plan support, backup restoration and migration recovery.
 
 Do not mark Phase 1 complete until the target is confirmed as staging and the required hosted evidence passes, including negative-access checks.
+
+## December 9 Render redeployment handoff
+
+The saved backend run `0ed49604-fdbb-47ad-b5db-d1b8d27e3f09` passed all nine checks, including real signup-token confirmation/replay rejection, recovery/password rotation, TOTP AAL2, private Storage access denials/signed downloads/pending deletion, attached-evidence immutability, and synthetic-account cleanup. It was run from modified source based on `403e731`, so it is backend evidence rather than certification of the next committed candidate. Its script is now part of the reviewed source. Actual email inbox delivery, deployed browser authorization/cookies, scheduling, and restoration remain excluded.
+
+Fresh read-only checks on December 9 successfully loaded six service categories and all 37 State/FCT entries. `tl_search_marketplace_services` returned a valid empty result (zero published services), and `tl_get_system_health` returned HTTP 200 directly from the configured Supabase project. Requests to the Render health and provider routes timed out from the verification environment, including a retry with network permission. The latest hosted preflight passed 22/23 checks; its failure is staging HTTPS reachability. This does not establish the cause of the screenshot's deployed error.
+
+The candidate validates the server URL and rejects a public key used as the elevated server key, refreshes the cached client if runtime URL/key configuration changes, records credential-safe RPC status/code diagnostics, and includes the hosting commit in uncached health responses. No hosted schema or Render setting was changed.
+
+Render redeployment settings:
+
+- Repository: `https://github.com/jackbarisere8/TRUSTLINK`, branch `main`. This checkout has only the `origin` remote; no second TrustLink destination is configured.
+- Build command: `npm ci && npm run build`; start command: `npm start`; Node: `24.16.0` (the committed `.nvmrc`). Use **Clear build cache & deploy** after correcting environment settings.
+- `TRUSTLINK_STORAGE=supabase`; `NEXT_PUBLIC_SUPABASE_URL=https://bwcdhysjpiulrrgdnacc.supabase.co`; `NEXT_PUBLIC_APP_URL=https://trustlink-kzph.onrender.com`.
+- Set `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` to this project's public key and `SUPABASE_SERVICE_ROLE_KEY` to its server secret. Remove an obsolete legacy alias or ensure it agrees. Enter values only in Render's environment settings; never commit or paste secrets into reports.
+- Render supplies `RENDER_GIT_COMMIT` automatically. After deployment, `/api/health` must identify the pushed commit and report `database: HEALTHY`.
+
+Run `npm run deployment:check -- --commit=<full-pushed-sha>` after Render finishes. It checks health/provenance, the provider search page including streamed error boundaries, and login independently. Then rerun the hosted preflight and authorized full staging QA. `npm run supabase:catalog:check` now tests both catalog reads and the actual search RPC.
+
+Phase 1 remains incomplete until deployed journeys and the remaining email/scheduling/restoration gates have fresh passing evidence. A valid empty provider result is expected until staging has a published provider service.

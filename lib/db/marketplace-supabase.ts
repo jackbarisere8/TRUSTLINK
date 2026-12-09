@@ -1,5 +1,6 @@
 import "server-only";
 import { getSupabaseClient } from "./supabase";
+import { recordDatabaseFailure } from "./diagnostics";
 import type { Json } from "./database.generated";
 import type { JobAggregate } from "./repository";
 import type { ProviderTrustMetrics } from "./types";
@@ -54,9 +55,10 @@ function commandResult(value: unknown): BookingCommandResult {
 type RpcOptions = { mapDomainErrors?: boolean };
 
 async function rpc<T>(name: string, input?: Record<string,unknown>, options?: RpcOptions): Promise<T> {
-  const {data,error}=await getSupabaseClient().rpc(name as never, (input ?? {}) as never);
+  const {data,error,status}=await getSupabaseClient().rpc(name as never, (input ?? {}) as never);
   if (error?.code === "40001") throw new ConflictError();
   if (error) {
+    recordDatabaseFailure(name, status, error.code);
     if (options?.mapDomainErrors === false) throw new Error("Supabase operation failed.");
     const message=error.message || "";
     if (/cannot request your own/i.test(message)) throw new DomainError("You cannot request your own provider service.");

@@ -4,18 +4,11 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "./database.generated";
 import type { ProviderMarketplaceCatalog } from "../domain/provider-marketplace";
 import { DomainError } from "../domain/errors";
-import { recordOperationalEvent, type OperationalEvent } from "../observability";
+import { recordOperationalEvent } from "../observability";
+import { databaseFailureKind } from "./diagnostics";
 
 export class SearchCatalogUnavailableError extends DomainError {
   constructor() { super("Search filters could not be loaded."); }
-}
-
-function failureKind(status: number, code: string): OperationalEvent["failureKind"] {
-  if (status === 401 || code === "PGRST301" || code === "PGRST302" || code === "PGRST303") return "credentials";
-  if (status === 403 || code === "42501") return "permission";
-  if (["42P01", "42703", "3F000", "PGRST106", "PGRST200", "PGRST202", "PGRST204", "PGRST205"].includes(code)) return "schema";
-  if (status === 0) return "network";
-  return "upstream";
 }
 
 /** Record only table names, status, and database codes. Never log response text or credentials. */
@@ -34,7 +27,7 @@ async function catalogRead<T extends { error: { code: string } | null; status: n
     recordOperationalEvent({
       event: "provider.catalog.load", outcome: "failure", operation: table,
       status: response.status, databaseCode: response.error.code,
-      failureKind: failureKind(response.status, response.error.code),
+      failureKind: databaseFailureKind(response.status, response.error.code),
     });
     throw new SearchCatalogUnavailableError();
   }

@@ -2,12 +2,13 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 test("health reports RPC failures without booking errors or database details and never caches results", async t => {
-  const names = ["TRUSTLINK_STORAGE", "NEXT_PUBLIC_SUPABASE_URL", "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY", "SUPABASE_SERVICE_ROLE_KEY"] as const;
+  const names = ["TRUSTLINK_STORAGE", "NEXT_PUBLIC_SUPABASE_URL", "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY", "SUPABASE_SERVICE_ROLE_KEY", "RENDER_GIT_COMMIT"] as const;
   const previous = Object.fromEntries(names.map(name => [name, process.env[name]]));
   process.env.TRUSTLINK_STORAGE = "supabase";
   process.env.NEXT_PUBLIC_SUPABASE_URL = "https://health-fixture.example.invalid";
   process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY = "nonfunctional-health-public-key";
   process.env.SUPABASE_SERVICE_ROLE_KEY = "nonfunctional-health-test-key";
+  process.env.RENDER_GIT_COMMIT = "a".repeat(40);
   t.after(() => {
     for (const name of names) {
       if (previous[name] === undefined) delete process.env[name];
@@ -33,6 +34,7 @@ test("health reports RPC failures without booking errors or database details and
   assert.equal(failed.headers.get("cache-control"), "no-store");
   const failure = await failed.json();
   assert.equal(failure.database, "DOWN");
+  assert.equal(failure.commit, process.env.RENDER_GIT_COMMIT);
   assert.equal(failure.error, "Health check failed.");
   assert.equal(JSON.stringify(failure).includes("private"), false);
   failing = false;
@@ -40,5 +42,7 @@ test("health reports RPC failures without booking errors or database details and
   const healthy = await GET();
   assert.equal(healthy.status, 200);
   assert.equal(healthy.headers.get("cache-control"), "no-store");
-  assert.equal((await healthy.json()).database, "HEALTHY");
+  const result = await healthy.json();
+  assert.equal(result.database, "HEALTHY");
+  assert.equal(result.commit, process.env.RENDER_GIT_COMMIT);
 });
